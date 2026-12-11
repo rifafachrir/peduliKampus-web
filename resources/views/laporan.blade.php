@@ -72,10 +72,10 @@
     </main>
 
     <!-- statistik -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-6 max-w-5xl mx-auto">
             
         <!-- aktif -->
-        <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm flex justify-between items-center">
+        <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm flex justify-between items-center">
             <div>
                 <p class="text-sm text-gray-600 mb-1">Laporan Aktif</p>
                 <p class="text-3xl font-bold text-gray-900">12</p>
@@ -86,7 +86,7 @@
         </div>
 
         <!-- diproses -->
-         <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm flex justify-between items-center">
+         <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm flex justify-between items-center">
             <div>
                 <p class="text-sm text-gray-600 mb-1">Sedang Diproses</p>
                 <p class="text-3xl font-bold text-gray-900">5</p>
@@ -100,15 +100,29 @@
             </div>
 
         <!-- selesai bulan ini -->
-        <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm flex justify-between items-center">
+        <div class="bg-white border border-gray-200 rounded-lg p-4 shadow-sm flex justify-between items-center">
             <div>
                 <p class="text-sm text-gray-600 mb-1">Selesai Bulan Ini</p>
                  <p class="text-3xl font-bold text-gray-900">7</p>
               </div>
-              <div class="bg-[#e6efe9] text-[#1a4731] p-2.5 rounded-md">
+              <div class="bg-[#f0fdf4] text-[#1a4731] p-2.5 rounded-md">
                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
               </div>
         </div>
+
+        <!-- search bar & filter -->
+        <div class="bg-white border border-gray-200 rounded-lg p-5 mb-6 shadow-sm">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                
+                <!-- search bar -->
+                <div>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                            <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        </div>
+                        <input type="text" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full pl-10 p-2.5" placeholder="Cari Laporan...">
+                    </div>
+                </div>
 
 </body>
 </html>
