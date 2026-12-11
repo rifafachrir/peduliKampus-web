@@ -98,5 +98,17 @@
                     1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 </div>
             </div>
+
+        <!-- selesai bulan ini -->
+        <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm flex justify-between items-center">
+            <div>
+                <p class="text-sm text-gray-600 mb-1">Selesai Bulan Ini</p>
+                 <p class="text-3xl font-bold text-gray-900">7</p>
+              </div>
+              <div class="bg-[#e6efe9] text-[#1a4731] p-2.5 rounded-md">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              </div>
+        </div>
+
 </body>
 </html>
