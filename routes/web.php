@@ -2,8 +2,8 @@
 
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/laporan', function () {
+    return view('laporan');
 });
 
 Route::view('/login', 'page.login');
