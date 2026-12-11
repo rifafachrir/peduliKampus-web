@@ -51,7 +51,7 @@
             </button>
         </div>
     </nav>
-    
+
     <!-- main -->
     <main class="max-w-6xl mx-auto px-6 py-8">
         
@@ -71,5 +71,19 @@
 
     </main>
 
+    <!-- statistik -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+            
+        <!-- aktif -->
+        <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm flex justify-between items-center">
+            <div>
+                <p class="text-sm text-gray-600 mb-1">Laporan Aktif</p>
+                <p class="text-3xl font-bold text-gray-900">12</p>
+            </div>
+            <div class="bg-[#f0fdf4] text-green-700 p-2.5 rounded-md">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+            </div>
+        </div>
+    
 </body>
 </html>
