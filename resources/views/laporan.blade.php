@@ -53,7 +53,7 @@
     </nav>
 
     <!-- main -->
-    <main class="max-w-6xl mx-auto px-6 py-8">
+    <main class="w-full max-w-7xl mx-auto px-6 py-8">
         
         <!-- header -->
         <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
@@ -68,8 +68,6 @@
                 Buat Laporan Fasilitas
             </button>
         </div>
-
-    </main>
 
     <!-- statistik -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-10 mb-6 max-w-5xl mx-auto">
@@ -109,13 +107,13 @@
                   <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
               </div>
         </div>
-
-        <!-- search bar & filter -->
-        <div class="bg-white border border-gray-200 rounded-lg p-5 mb-6 shadow-sm">
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+    </div>
+        <!-- search bar & filter-->
+        <div class="bg-white border border-gray-200 rounded-lg p-5 mb-6 shadow-sm w-full">
+            <div class="flex flex-col gap-4">
                 
                 <!-- search bar -->
-                <div>
+                <div class="w-full">
                     <div class="relative">
                         <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
                             <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
@@ -124,5 +122,43 @@
                     </div>
                 </div>
 
+                <!-- dropdown -->
+                <div class="grid grid-cols-3 gap-4">
+                    
+                    <!-- filter ruangan -->
+                    <div class="w-full">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">Jenis Ruangan</label>
+                        <select class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-2.5 appearance-none">
+                            <option>Semua Ruangan</option>
+                            <option>Ruang Kelas</option>
+                            <option>Lab</option>
+                        </select>
+                    </div>
+
+                    <!-- filter jenis fasilitas -->
+                    <div class="w-full">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">Jenis Fasilitas</label>
+                        <select class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-2.5 appearance-none">
+                            <option>Semua Fasilitas</option>
+                            <option>AC</option>
+                            <option>Wifi</option>
+                        </select>
+                    </div>
+
+                    <!-- filter status -->
+                    <div class="w-full">
+                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">Status Laporan</label>
+                        <select class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-2.5 appearance-none">
+                            <option>Semua Status</option>
+                            <option>Menunggu</option>
+                            <option>Diproses</option>
+                            <option>Selesai</option>
+                        </select>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+</main>
 </body>
 </html>
