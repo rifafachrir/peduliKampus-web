@@ -159,6 +159,141 @@
 
             </div>
         </div>
-</main>
+
+        <!-- daftar laporan -->
+        <div class="space-y-4">
+            
+            <!-- laporan 1 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm mb-4">
+                <!-- Header Card (ID, Tanggal, Badge Status) -->
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center gap-2 text-xs text-gray-500 font-medium">
+                        <span class="text-gray-900">#LAP-2026-084</span>
+                        <span class="text-[8px]">&bull;</span>
+                        <span>4 Des 2026</span>
+                    </div>
+                    <span class="bg-[#f0fdf4] text-green-700 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 bg-green-600 rounded-full"></span> Selesai
+                    </span>
+                </div>
+
+                <!-- judul & lokasi -->
+                <h3 class="text-lg font-bold text-gray-900 mb-1">AC Ruang Kuliah B.302 Tidak Dingin</h3>
+                <p class="text-xs text-gray-500 mb-3">Gedung Teknik Sipil &bull; Ruang Kuliah &bull; Pendingin Ruangan</p>
+
+                <!-- deskripsi -->
+                <p class="text-sm text-gray-700 mb-4">Unit AC hanya mengeluarkan angin hangat sejak pukul 09.00 WIB saat kelas penuh, sehingga ruangan terasa pengap.</p>
+
+                <!-- footer -->
+                <div class="border-t border-gray-100 pt-3 flex justify-between items-center mt-2">
+                    <div class="flex items-center gap-2 text-xs text-gray-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        Foto bukti perbaikan tersedia
+                    </div>
+                    <div class="text-xs font-medium text-gray-500">
+                        Tindak lanjut: 1/2
+                    </div>
+                </div>
+            </div>
+        </div>
+            <!-- laporan 2 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm mb-4">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center gap-2 text-xs text-gray-500 font-medium">
+                        <span class="text-gray-900">#LAP-2026-089</span>
+                        <span class="text-[8px]">&bull;</span>
+                        <span>5 Des 2026</span>
+                    </div>
+                    <span class="bg-[#fff7ed] text-orange-700 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 bg-orange-500 rounded-full"></span> Diproses
+                    </span>
+                </div>
+
+                <h3 class="text-lg font-bold text-gray-900 mb-1">Proyektor Aula Rektorat Berkedip</h3>
+                <p class="text-xs text-gray-500 mb-3">Gedung Rektorat Lt. 2 &bull; Aula &bull; Perangkat AV</p>
+                <p class="text-sm text-gray-700 mb-4">Tampilan proyektor utama berkedip setiap 5 menit dan kabel HDMI di podium longgar saat seminar berlangsung.</p>
+
+                <div class="border-t border-gray-100 pt-3 flex justify-between items-center mt-2">
+                    <div class="text-xs text-gray-600">
+                        Teknisi dijadwalkan hari ini pukul 14.00 WIB
+                    </div>
+                    <div class="text-xs font-medium text-gray-500">
+                        Tindak lanjut: 0/2
+                    </div>
+                </div>
+            </div>
+
+            <!-- laporan 3 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm mb-4">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center gap-2 text-xs text-gray-500 font-medium">
+                        <span class="text-gray-900">#LAP-2026-092</span>
+                        <span class="text-[8px]">&bull;</span>
+                        <span>6 Des 2026</span>
+                    </div>
+                    <span class="bg-gray-100 text-gray-700 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 bg-gray-500 rounded-full"></span> Menunggu
+                    </span>
+                </div>
+
+                <h3 class="text-lg font-bold text-gray-900 mb-1">Kran Wastafel Toilet Sayap Barat Bocor</h3>
+                <p class="text-xs text-gray-500 mb-3">Perpustakaan Pusat Lt. 1 &bull; Area Umum &bull; Sanitasi</p>
+                <p class="text-sm text-gray-700 mb-4">Kran air sebelah kanan terus menetes deras meski sudah diputar penuh sehingga lantai menjadi licin.</p>
+
+                <div class="border-t border-gray-100 pt-3 flex justify-between items-center mt-2">
+                    <div class="text-xs text-gray-600">
+                        Estimasi respons pengelola maks. 7 hari
+                    </div>
+                    <div class="text-xs font-medium text-gray-500">
+                        Tindak lanjut: 0/2
+                    </div>
+                </div>
+            </div>
+
+            <!-- laporan 4 -->
+            <div class="bg-white border border-gray-200 rounded-lg p-5 shadow-sm mb-4">
+                <div class="flex justify-between items-start mb-2">
+                    <div class="flex items-center gap-2 text-xs text-gray-500 font-medium">
+                        <span class="text-gray-900">#LAP-2026-071</span>
+                        <span class="text-[8px]">&bull;</span>
+                        <span>28 Nov 2026</span>
+                    </div>
+                    <span class="bg-[#fef2f2] text-red-700 text-xs font-semibold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 bg-red-500 rounded-full"></span> Ditolak
+                    </span>
+                </div>
+
+                <h3 class="text-lg font-bold text-gray-900 mb-1">Permintaan Penambahan Stopkontak Meja Dosen</h3>
+                <p class="text-xs text-gray-500 mb-3">Lab Komputer 3 &bull; Laboratorium &bull; Kelistrikan</p>
+                <p class="text-sm text-gray-700 mb-4">Mengajukan pemasangan 4 titik stopkontak baru di meja pengajar bagian depan lab.</p>
+
+                <div class="border-t border-gray-100 pt-3 flex justify-between items-center mt-2">
+                    <div class="text-xs text-red-600 font-medium">
+                        Alasan penolakan terlampir
+                    </div>
+                    <div class="text-xs text-gray-500 font-medium">
+                        Sembunyi dalam 21 hari
+                    </div>
+                </div>
+            </div>
+
+        <!-- page -->
+        <div class="flex justify-center items-center mt-8 mb-4">
+            <div class="flex items-center gap-1">
+                <button class="px-3 py-1.5 border border-gray-300 rounded-md bg-white hover:bg-gray-50 text-gray-700 text-sm transition-colors">
+                    &lsaquo;
+                </button>
+                <button class="px-3.5 py-1.5 border border-[#1a4731] rounded-md bg-[#1a4731] text-white font-medium text-sm">
+                    1
+                </button>
+                <button class="px-3.5 py-1.5 border border-gray-300 rounded-md bg-white hover:bg-gray-50 text-gray-700 text-sm transition-colors">
+                    2
+                </button>
+                <button class="px-3 py-1.5 border border-gray-300 rounded-md bg-white hover:bg-gray-50 text-gray-700 text-sm transition-colors">
+                    &rsaquo;
+                </button>
+            </div>
+        </div>
+    </main>
 </body>
 </html>
