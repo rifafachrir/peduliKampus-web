@@ -9,3 +9,7 @@ Route::get('/laporan', function () {
 Route::get('/detail-laporan', function () {
     return view('detail-laporan');
 });
+
+Route::get('/buat-laporan', function () {
+    return view('buat-laporan');
+});
