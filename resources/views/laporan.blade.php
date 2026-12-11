@@ -51,3 +51,25 @@
             </button>
         </div>
     </nav>
+    
+    <!-- main -->
+    <main class="max-w-6xl mx-auto px-6 py-8">
+        
+        <!-- header -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+            <div class="max-w-2xl">
+                <h1 class="text-[28px] font-bold text-gray-900 mb-1.5 leading-tight">Laporan Keluhan Fasilitas Kampus</h1>
+                <p class="text-gray-600 text-sm leading-relaxed">Laporkan kerusakan atau kendala ketersediaan fasilitas kampus. Laporan berstatus Selesai atau Ditolak akan disembunyikan otomatis setelah 30 hari.</p>
+            </div>
+            
+            <!-- tombol buat laporan -->
+            <button class="flex items-center gap-2 bg-[#1a4731] hover:bg-[#123422] text-white px-5 py-2.5 rounded-md font-medium text-sm transition-colors shadow-sm whitespace-nowrap">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                Buat Laporan Fasilitas
+            </button>
+        </div>
+
+    </main>
+
+</body>
+</html>
