@@ -4,8 +4,8 @@ use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return view('welcome');
-});
+    return view('pages.map');
+})->name('home');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -31,6 +31,10 @@ Route::view('/verify-email', 'page.verify-email');
 Route::get('/detail-laporan', function () {
     return view('detail-laporan');
 });
+Route::view('/lost-Found', 'pages.lostFound')->name('lostFound');
+Route::view('/detail-lostFound', 'pages.detailLostFound')->name('detailLostFound');
+Route::view('/buat-lostFound', 'pages.buat-postingan')->name('buatPostingan');  
+
 
 Route::get('/buat-laporan', function () {
     return view('buat-laporan');
