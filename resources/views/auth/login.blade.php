@@ -3,11 +3,12 @@
         Gunakan email kampus terdaftar atau masuk cepat dengan akun Google.
     </p>
 
-    <div class="mt-5 space-y-4">
-        <x-field id="login-email" label="Email Kampus" type="email"
+    <form method="POST" action="{{ route('login') }}" class="mt-5 space-y-4">
+        @csrf
+        <x-field id="login-email" name="email" :value="old('email')" required label="Email Kampus" type="email"
                            icon="mail" placeholder="nama@kampus.ac.id" autocomplete="username" />
 
-        <x-field id="login-password" label="Kata Sandi" type="password"
+        <x-field id="login-password" name="password" required label="Kata Sandi" type="password"
          icon="lock" placeholder="Masukkan kata sandi"
          autocomplete="current-password">
              <button type="button" disabled class="text-xs font-semibold text-[#014529]">
@@ -39,8 +40,11 @@
             </x-slot:trailing>
         </x-field>
 
-        <x-button>Masuk ke Portal</x-button>
-    </div>
+        <x-input-error :messages="$errors->get('email')" />
+        <x-input-error :messages="$errors->get('password')" />
+
+        <x-button submit>Masuk ke Portal</x-button>
+    </form>
     
     <div class="ny-5 flex items-center gap-3 text-xs text-[#616861]">
          <span aria-hidden="true" class="h-px flex-1 bg-[#e2e5e0]"></span>
