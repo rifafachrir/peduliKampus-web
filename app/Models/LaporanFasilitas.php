@@ -2,16 +2,19 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\TindakLanjutPengelola;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class LaporanFasilitas extends Model
 {
     use HasFactory;
+    use TindakLanjutPengelola;
 
     protected $table = 'laporan_fasilitas';
 
     protected $fillable = [
+        'user_id',
         'kode_laporan',
         'judul',
         'gedung',
@@ -34,13 +37,4 @@ class LaporanFasilitas extends Model
               });
         });
     }
-    use \App\Models\Concerns\TindakLanjutPengelola;
-//     public function tindakLanjuts(): HasMany
-//     {
-//         return $this->hasMany(
-//             TindakLanjut::class,
-//             'laporan_id'
-//         );
-//     }
-// }
 }
