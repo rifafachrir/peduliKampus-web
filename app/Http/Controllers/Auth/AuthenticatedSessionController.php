@@ -29,11 +29,11 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
-        if($user->role === 'pengelola') {
+        if ($user->role === 'pengelola') {
             return redirect()->intended('/buat-laporan');
         }
 
-        return redirect()->intended(route('laporan', absolute: false));
+        return redirect()->intended(route('home', absolute: false));
     }
 
     /**
@@ -47,6 +47,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return redirect()->route('home')->with('logout_success', true);
     }
 }

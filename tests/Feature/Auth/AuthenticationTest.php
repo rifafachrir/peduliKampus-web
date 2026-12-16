@@ -38,4 +38,7 @@ test('users can logout', function () {
 
     $this->assertGuest();
     $response->assertRedirect('/');
+
+    $this->get('/')->assertOk()->assertSeeText('Berhasil logout.');
+    $this->get('/')->assertOk()->assertDontSeeText('Berhasil logout.');
 });

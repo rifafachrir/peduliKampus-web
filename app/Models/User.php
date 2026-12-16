@@ -10,6 +10,8 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -19,6 +21,21 @@ class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    public function laporanBarang(): HasMany
+    {
+        return $this->hasMany(LaporanBarang::class);
+    }
+
+    public function responsBarang(): HasMany
+    {
+        return $this->hasMany(ResponBarang::class);
+    }
+
+    public function notifikasi(): BelongsToMany
+    {
+        return $this->belongsToMany(Notifikasi::class, 'notifikasi_user', 'user_id', 'notifikasi_id')->withPivot('status');
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -34,19 +51,19 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
-    public function sendEmailVerificationNotification():void
+    public function sendEmailVerificationNotification(): void
     {
         $delivery = $this->getConnection()->transaction(function (): ?array {
             $user = $this->newQuery()->lockForUpdate()->findOrFail($this->getKey());
 
-            if($user->hasVerifiedEmail()) {
+            if ($user->hasVerifiedEmail()) {
                 return null;
             }
 
             do {
-                $code = str_pad((string) random_int(0,999999), 6, '0', STR_PAD_LEFT);
+                $code = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
                 $hash = $user->emailVerificationCodeHash($code);
-            }while ($hash === $user->email_verification_code_hash);
+            } while ($hash === $user->email_verification_code_hash);
 
             $saved = $user->forceFill([
                 'email_verification_code_hash' => $hash,
@@ -56,8 +73,8 @@ class User extends Authenticatable implements MustVerifyEmail
             return $saved ? [$user, $code] : null;
 
         });
-        
-        if($delivery !== null) {
+
+        if ($delivery !== null) {
             [$user, $code] = $delivery;
             $user->notify(new EmailVerificationCode($code));
         }
@@ -65,22 +82,23 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function verifyEmailCode(string $code): bool
     {
-        $verifiedUser = $this->getConnection()->transaction(function () use ($code): ?self{
+        $verifiedUser = $this->getConnection()->transaction(function () use ($code): ?self {
             $user = $this->newQuery()->lockForUpdate()->findOrFail($this->getKey());
 
-            if($user->hasVerifiedEmail() ||
-                $user->email_verification_code_hash ===null 
-                || $user->email_verification_code_expires_at === null 
+            if ($user->hasVerifiedEmail() ||
+                $user->email_verification_code_hash === null
+                || $user->email_verification_code_expires_at === null
                 || $user->email_verification_code_expires_at->lte(now())
                 || ! hash_equals($user->email_verification_code_hash, $user->emailVerificationCodeHash($code))
-                ){
-                    return null;
-                }
+            ) {
+                return null;
+            }
 
-                $user->clearEmailVerificationCode();
-                return $user->markEmailAsVerified() ? $user : null;
+            $user->clearEmailVerificationCode();
+
+            return $user->markEmailAsVerified() ? $user : null;
         });
-        if ($verifiedUser == null){
+        if ($verifiedUser == null) {
             return $this->refresh()->hasVerifiedEmail();
         }
 
@@ -89,7 +107,7 @@ class User extends Authenticatable implements MustVerifyEmail
         return true;
     }
 
-    public function clearEmailVerificationCode():void 
+    public function clearEmailVerificationCode(): void
     {
         $this->email_verification_code_hash = null;
         $this->email_verification_code_expires_at = null;
@@ -99,5 +117,4 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return hash_hmac('sha256', "email-verification:{$this->getKey()}:{$this->email}:{$code}", (string) config('app.key'));
     }
-
 }

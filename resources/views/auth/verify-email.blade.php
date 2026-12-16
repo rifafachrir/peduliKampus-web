@@ -44,11 +44,11 @@
         </button>
     </form>
 
-    <form method="POST" action="{{ route('logout') }}" class="mt-3">
-        @csrf
-
-        <button type="submit" class="text-sm font-semibold text-[#014529] underline">
+    <div x-data class="mt-3">
+        <button type="button" aria-haspopup="dialog" aria-controls="popup-konfirmasi-logout"
+            x-on:click="$refs.popupLogout.showModal()" class="text-sm font-semibold text-[#014529] underline">
             Keluar
         </button>
-    </form>
+        <x-konfirmasi-logout />
+    </div>
 </x-layout-autentication>

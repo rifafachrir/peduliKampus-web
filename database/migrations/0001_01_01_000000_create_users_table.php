@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('name');
             $table->string('email');
             $table->boolean('is_email_verified')->default(false);
-            $table->string('password');
+            $table->string('password')->null;
             $table->enum('role', ['user', 'pengelola'])->default('user');
             $table->rememberToken();
             $table->timestamps();

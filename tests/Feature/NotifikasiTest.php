@@ -1,0 +1,75 @@
+<?php
+
+use App\Models\LaporanBarang;
+use App\Models\Notifikasi;
+use App\Models\User;
+
+test('a response notifies only the report owner and opens the response section', function () {
+    $laporan = LaporanBarang::factory()->create(['nama_barang' => 'Tumbler hijau']);
+    $pengirim = User::factory()->create(['name' => 'Dimas Wijaya']);
+
+    $this->actingAs($pengirim)->post(route('lostFound.respons.store', $laporan), [
+        'respons_barang' => 'Barang ada di pos satpam.',
+    ])->assertRedirect(route('detailLostFound', $laporan).'#respons');
+
+    $pesan = $laporan->user->notifikasi()->sole();
+    expect($pengirim->notifikasi()->exists())->toBeFalse();
+
+    $this->get(route('home'))->assertDontSee('Dimas Wijaya merespons');
+
+    $this->actingAs($laporan->user)->get(route('home'))->assertOk()
+        ->assertSee(['Notifikasi, 1 belum dibaca', '1 baru', 'Dimas Wijaya merespons postingan Tumbler hijau Anda.']);
+
+    $this->patch(route('notifikasi.baca', $pesan))->assertRedirect(route('detailLostFound', $laporan).'#respons');
+    $this->get(route('lostFound'))->assertSee('Notifikasi, 0 belum dibaca')
+        ->assertDontSee('1 baru')->assertSee('Dimas Wijaya merespons');
+
+    $this->delete(route('lostFound.destroy', $laporan))->assertRedirect(route('lostFound'));
+    $this->assertModelMissing($pesan);
+});
+
+test('responding to your own report creates no notification', function () {
+    $laporan = LaporanBarang::factory()->create();
+
+    $this->actingAs($laporan->user)->post(route('lostFound.respons.store', $laporan), [
+        'respons_barang' => 'Barang sudah ditemukan.',
+    ])->assertSessionHasNoErrors();
+
+    $this->assertDatabaseCount('notifikasi', 0);
+});
+
+test('marking all as read updates only the signed-in recipient including for shared notifications', function () {
+    [$pertama, $kedua, $penggunaLain] = User::factory()->count(3)->create();
+    $bersama = Notifikasi::factory()->hasAttached(collect([$pertama, $kedua]))->create();
+    Notifikasi::factory()->hasAttached($pertama)->create();
+
+    $this->patch(route('notifikasi.baca', $bersama))->assertRedirect(route('login'));
+    $this->patch(route('notifikasi.baca-semua'))->assertRedirect(route('login'));
+    $this->actingAs($penggunaLain)->patch(route('notifikasi.baca', $bersama))->assertNotFound();
+
+    $this->actingAs($pertama)->followingRedirects()->from(route('home'))
+        ->patch(route('notifikasi.baca-semua'))
+        ->assertOk()->assertSee('Notifikasi, 0 belum dibaca')->assertSee('data-buka-otomatis="true"', false);
+
+    expect($pertama->notifikasi()->wherePivot('status', true)->count())->toBe(2);
+    expect($kedua->notifikasi()->wherePivot('status', false)->count())->toBe(1);
+});
+
+test('the same notification popup renders on the facility and account navigation', function () {
+    $user = User::factory()->create();
+    Notifikasi::factory()->hasAttached($user)->create(['judul_notifikasi' => 'Notifikasi yang sama']);
+
+    $this->actingAs($user);
+
+    foreach (['/laporan', '/buat-laporan', '/detail-laporan', '/dashboard', '/profile'] as $url) {
+        $this->get($url)->assertOk()->assertSee(['Notifikasi, 1 belum dibaca', 'Notifikasi yang sama']);
+    }
+});
+
+test('the report owner is offered a delete confirmation for their report', function () {
+    $laporan = LaporanBarang::factory()->create();
+
+    $this->get(route('lostFound'))->assertDontSee('popup-hapus-postingan');
+    $this->actingAs($laporan->user)->get(route('lostFound'))
+        ->assertSee(['popup-hapus-postingan', 'Hapus postingan ini?', 'Batal', 'Ya, hapus', route('lostFound.destroy', $laporan)]);
+});

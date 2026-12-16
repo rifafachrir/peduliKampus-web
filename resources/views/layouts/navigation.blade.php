@@ -6,7 +6,7 @@
                 <!-- Logo -->
                 <div class="shrink-0 flex items-center">
                     <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
+                        <x-icon name="brand" class="!size-8 text-[#1a4731]" />
                     </a>
                 </div>
 
@@ -16,6 +16,10 @@
                         {{ __('Dashboard') }}
                     </x-nav-link>
                 </div>
+            </div>
+
+            <div class="ml-auto flex items-center">
+                <x-popup-notifikasi :user="auth()->user()" />
             </div>
 
             <!-- Settings Dropdown -->
@@ -39,21 +43,17 @@
                         </x-dropdown-link>
 
                         <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
+                        <button type="button" aria-haspopup="dialog" aria-controls="popup-konfirmasi-logout"
+                            x-on:click.stop="$refs.popupLogout.showModal()"
+                            class="block w-full px-4 py-2 text-start text-sm text-gray-700 hover:bg-gray-100 focus:bg-gray-100">
+                            Keluar
+                        </button>
                     </x-slot>
                 </x-dropdown>
             </div>
 
             <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
+            <div class="-me-2 ml-2 flex items-center sm:hidden">
                 <button @click="open = ! open" class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-gray-500 hover:bg-gray-100 focus:outline-none focus:bg-gray-100 focus:text-gray-500 transition duration-150 ease-in-out">
                     <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
                         <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -85,16 +85,14 @@
                 </x-responsive-nav-link>
 
                 <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
+                <button type="button" aria-haspopup="dialog" aria-controls="popup-konfirmasi-logout"
+                    x-on:click="$refs.popupLogout.showModal()"
+                    class="block w-full border-l-4 border-transparent py-2 pe-4 ps-3 text-start text-base font-medium text-gray-600 hover:bg-gray-50 focus:bg-gray-50">
+                    Keluar
+                </button>
             </div>
         </div>
     </div>
+
+    <x-konfirmasi-logout />
 </nav>

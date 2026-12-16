@@ -47,42 +47,51 @@
                     'bg-[#e6efe9] text-[#1a4731]' => $active === 'lost-found',
                     'hover:text-[#1a4731]' => $active !== 'lost-found',
                 ])>Lost &amp; Found</a>
-            <div class="border-t px-4 py-3 sm:hidden">
-                <p class="font-semibold text-gray-900">Farah Azzahra</p>
-                <p class="text-xs text-gray-500">Rekayasa Perangkat Lunak</p>
-            </div>
+            @auth
+                <div class="border-t px-4 py-3 sm:hidden">
+                    <p class="font-semibold text-gray-900">{{ auth()->user()->name }}</p>
+                    <p class="text-[10px] text-gray-500 leading-tight">user</p>
+                </div>
+            @endauth
         </div>
 
         <div class="order-2 ml-auto flex items-center gap-2 text-sm sm:gap-3">
-            {{-- Notifikasi --}}
-            <button type="button" aria-label="3 notifikasi"
-                class="relative rounded-md border border-gray-300 bg-white p-2 shadow-sm hover:bg-gray-50">
-                <svg aria-hidden="true" class="h-5 w-5 text-gray-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
-                </svg>
-                <span class="absolute -right-1.5 -top-1.5 flex h-4 w-4 items-center justify-center rounded-full border border-white bg-orange-500 text-[10px] font-bold text-white">3</span>
-            </button>
+            @auth
+                <x-popup-notifikasi :user="auth()->user()" />
 
-            {{-- Profil --}}
-            <div class="hidden items-center gap-3 min-[375px]:flex sm:rounded-md sm:border sm:border-gray-300 sm:bg-white sm:px-3 sm:py-1.5 sm:shadow-sm">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1a4731] text-xs font-bold text-white">FA</div>
-                <div class="hidden pr-2 text-left sm:block">
-                    <p class="text-xs font-semibold leading-tight text-gray-900">Farah Azzahra</p>
+                {{-- Profil --}}
+                <div class="hidden items-center gap-3 min-[375px]:flex sm:rounded-md sm:border sm:border-gray-300 sm:bg-white sm:px-3 sm:py-1.5 sm:shadow-sm">
+                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1a4731] text-xs font-bold text-white">{{ Str::upper(Str::initials(auth()->user()->name)) }}</div>
+                    <div class="hidden pr-2 text-left sm:block">
+                        <p class="text-xs font-semibold leading-tight text-gray-900">{{ auth()->user()->name }}</p>
+                        <p class="text-[10px] text-gray-500 leading-tight">User</p>
+                    </div>
                 </div>
-            </div>
 
-            {{-- Keluar --}}
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" title="Keluar" aria-label="Keluar"
+                {{-- Keluar --}}
+                <button type="button" title="Keluar" aria-label="Keluar"
+                    aria-haspopup="dialog" aria-controls="popup-konfirmasi-logout" x-on:click="$refs.popupLogout.showModal()"
                     class="rounded-md border border-gray-300 bg-white p-2 shadow-sm transition-colors hover:border-red-200 hover:bg-red-50 hover:text-red-600">
                     <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
                     </svg>
                 </button>
-            </form>
+                <x-konfirmasi-logout />
+            @else
+                <div class="flex items-center gap-1.5 sm:gap-3 sm:rounded-md sm:border sm:border-gray-300 sm:bg-white sm:px-3 sm:py-1.5 sm:shadow-sm">
+                    <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#1a4731] text-white">
+                        <x-icon name="user" />
+                    </span>
+                    <span class="text-xs font-semibold text-gray-900">Guest</span>
+                </div>
+
+                <a href="{{ route('login') }}"
+                    class="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-gray-300 bg-white px-2 text-xs font-semibold text-[#1a4731] shadow-sm transition-colors hover:bg-[#e6efe9]">
+                    <x-icon name="login" class="!size-5" />
+                    Login
+                </a>
+            @endauth
         </div>
     </nav>
 </header>
