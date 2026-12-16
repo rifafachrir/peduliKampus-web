@@ -11,14 +11,15 @@ class Laporan extends Model
 {
     use HasFactory;
 
-   
+    // Sesuaikan jika nama tabel di proyek temanmu berbeda
     protected $table = 'laporans';
 
     protected $guarded = [];
 
     protected $casts = [
-    'selesai_pada' => 'datetime',
-];
+        'batas_waktu'  => 'datetime',
+        'ditutup_pada' => 'datetime',
+    ];
 
     public const STATUS_LABEL = [
         'menunggu' => 'Menunggu',

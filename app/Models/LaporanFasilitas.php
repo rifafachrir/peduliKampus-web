@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 class LaporanFasilitas extends Model
 {
     use HasFactory;
-
+    protected $casts = [
+    'selesai_pada' => 'datetime',
+    ];
     protected $table = 'laporan_fasilitas';
 
     protected $fillable = [
