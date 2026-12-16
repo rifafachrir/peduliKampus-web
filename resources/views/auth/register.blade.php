@@ -1,12 +1,14 @@
 <x-layout-autentication page='register' title='Register'>
     <div class="mt-5 space-y-4">
-         <x-field id="register-name" label="Nama" icon="user"
-                           placeholder="Masukkan nama Anda" autocomplete="name" />
+<form method="POST" action="{{ route('register') }}" class="mt-5 space-y-4">
+        @csrf
+         <x-field id="register-name" label="Nama" icon="user" name="name" 
+                           :value="old('name')" required placeholder="Masukkan nama Anda" autocomplete="name" />
 
-        <x-field id="register-email" label="Email Kampus" type="email"
+        <x-field id="register-email" name="email" :value="old('email')" required label="Email Kampus" type="email"
                            icon="mail" placeholder="nama@kampus.ac.id" autocomplete="email" />
 
-        <x-field id="register-password" label="Kata Sandi" type="password"
+        <x-field id="register-password" name="password" autocomplete="new-password" required label="Kata Sandi" type="password"
                            icon="lock" placeholder="Masukkan kata sandi"> 
             <x-slot:trailing>
                 <button id="toggle-register-password"
@@ -33,7 +35,7 @@
             </x-slot:trailing>
         </x-field>
 
-        <x-field id="register-password-confirmation" label="Konfirmasi Kata Sandi" type="password"
+        <x-field id="register-password-confirmation" name="password_confirmation" autocomplete="new-password" required label="Konfirmasi Kata Sandi" type="password"
                            icon="lock" placeholder="Masukkan konfirmasi kata sandi"> 
             <x-slot:trailing>
                 <button id="toggle-password-confirmation"
@@ -48,10 +50,14 @@
             </x-slot:trailing>
         </x-field>
 
-        <x-button :href="url('/verify-email')">
-            Masuk ke Portal
-        </x-button>
+        <x-input-error :messages="$errors->get('name')" />
+        <x-input-error :messages="$errors->get('email')" />
+        <x-input-error :messages="$errors->get('password')" />
+
+        <x-button submit>Daftar Akun</x-button>
+    </form>
     </div>
+    
 
     <script>
     const passwordInput = document.getElementById('register-password');

@@ -30,6 +30,12 @@ return [
 
     'disks' => [
 
+        'foto_laporan_barang' => [
+            'driver' => 'local',
+            'root' => env('FOTO_LAPORAN_BARANG_PATH', dirname(base_path()).DIRECTORY_SEPARATOR.'peduliKampus-uploads'),
+            'throw' => true,
+        ],
+
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),

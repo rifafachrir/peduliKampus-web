@@ -28,12 +28,18 @@
                 <circle cx="12" cy="8" r="4"/>
                 <path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2Z"/>
                 @break
+            @case('login')
+                <path d="M14 4h5a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-5M3 12h12m-4-4 4 4-4 4"/>
+                @break
             @case('shield')
                 <path d="M12 22s7-3 7-10V5l-7-3-7 3v7c0 7 7 10 7 10Z"/>
                 <path d="m9 12 2 2 4-4"/>
                 @break
             @case('bell')
                 <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>
+                @break
+            @case('message')
+                <path d="M4 4h16v12H9l-5 4zM8 8h8m-8 4h5"/>
                 @break
         @endswitch
     </svg>
