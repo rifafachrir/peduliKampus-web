@@ -88,11 +88,14 @@ class LaporanFasilitasController extends Controller
         return redirect()->route('laporan.index')->with('success', 'Laporan berhasil dikirim.');
     }
 
-    public function show($id)
-    {
-        $laporan = LaporanFasilitas::tampil()->findOrFail($id);
-        return view('pages.detail-laporan', compact('laporan'));
-    }
+   public function show($id)
+{
+    $laporan = LaporanFasilitas::tampil()
+        ->with('tindakLanjuts')
+        ->findOrFail($id);
+
+    return view('pages.detail-laporan', compact('laporan'));
+}
 
     public function edit($id) {}
     public function update(Request $request, $id) {}

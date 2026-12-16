@@ -34,4 +34,13 @@ class LaporanFasilitas extends Model
               });
         });
     }
+    use \App\Models\Concerns\TindakLanjutPengelola;
+//     public function tindakLanjuts(): HasMany
+//     {
+//         return $this->hasMany(
+//             TindakLanjut::class,
+//             'laporan_id'
+//         );
+//     }
+// }
 }

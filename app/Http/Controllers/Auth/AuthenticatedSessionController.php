@@ -34,8 +34,9 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+       
         if ($user->role === 'pengelola') {
-            return redirect()->intended('/buat-laporan');
+            return redirect()->route('pengelola.laporan.index');
         }
 
         return redirect()->intended(route('home', absolute: false));
