@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Pengelola;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Pengelola\UpdateTindakLanjutRequest;
-use App\Models\LaporanFasilitas;
+use App\Models\LaporanFasPengelola;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 

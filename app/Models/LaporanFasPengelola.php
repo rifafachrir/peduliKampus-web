@@ -17,9 +17,8 @@ class Laporan extends Model
     protected $guarded = [];
 
     protected $casts = [
-        'batas_waktu'  => 'datetime',
-        'ditutup_pada' => 'datetime',
-    ];
+    'selesai_pada' => 'datetime',
+];
 
     public const STATUS_LABEL = [
         'menunggu' => 'Menunggu',
