@@ -10,13 +10,12 @@
 
     <x-header active="laporan" />
 
-    <!-- main -->
     <main class="w-full max-w-4xl mx-auto px-6 py-8">
         
-        <!-- header halaman -->
+        <!-- header -->
         <div class="mb-8">
             <p class="text-sm text-gray-500 mb-1">
-                <a href="/laporan" class="hover:text-[#1a4731] transition-colors">Laporan Fasilitas</a> 
+                <a href="{{ route('laporan.index') }}" class="hover:text-[#1a4731] transition-colors">Laporan Fasilitas</a> 
                 <span class="mx-1">/</span> 
                 <span class="text-gray-900 font-medium">Buat Laporan</span>
             </p>
@@ -27,23 +26,33 @@
         <!-- kotak form -->
         <div class="bg-white border border-gray-200 rounded-lg p-8 shadow-sm">
             
-            <h2 class="text-xl font-bold text-gray-900 mb-6">Formulir Laporan</h2>
+            <h2 class="text-xl font-bold text-gray-900 mb-6">Informasi Keluhan</h2>
             <hr class="border-gray-200 mb-6">
 
-            <form action="#" method="POST">
-                
-                <!-- form lapor -->
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-                    
-                    <!-- pilih gedung -->
+            {{-- Pesan Error Validasi --}}
+            @if ($errors->any())
+                <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-sm">
+                    <ul class="list-disc pl-5">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <form action="{{ route('laporan.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
+
+                <!-- lokasi -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                     <div>
                         <label class="block text-sm font-semibold text-gray-800 mb-2">Gedung</label>
                         <div class="relative">
-                            <select id="gedung" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-600">
+                            <select id="gedung" name="gedung" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-600">
                                 <option value="" disabled selected>Pilih Gedung</option>
-                                <option value="biru">Gedung Biru</option>
-                                <option value="baru">Gedung Baru</option>
-                                <option value="abu">Gedung Abu</option>
+                                <option value="Gedung Biru">Gedung Biru</option>
+                                <option value="Gedung Baru">Gedung Baru</option>
+                                <option value="Gedung Abu">Gedung Abu</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -51,11 +60,10 @@
                         </div>
                     </div>
 
-                    <!-- pilih ruangan -->
                     <div>
                         <label class="block text-sm font-semibold text-gray-800 mb-2">Ruangan</label>
                         <div class="relative">
-                            <select id="ruangan" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-400" disabled>
+                            <select id="ruangan" name="ruangan" required disabled class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-400">
                                 <option value="" disabled selected>Pilih Ruangan</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
@@ -64,11 +72,10 @@
                         </div>
                     </div>
 
-                    <!-- pilih fasilitas -->
                     <div>
                         <label class="block text-sm font-semibold text-gray-800 mb-2">Fasilitas</label>
                         <div class="relative">
-                            <select id="fasilitas" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-400" disabled>
+                            <select id="fasilitas" name="jenis_fasilitas" required disabled class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-400">
                                 <option value="" disabled selected>Pilih Fasilitas</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
@@ -76,19 +83,18 @@
                             </div>
                         </div>
                     </div>
-
                 </div>
 
-                <!-- judul keluhan -->
+                <!-- judul -->
                 <div class="mb-5">
                     <label class="block text-sm font-semibold text-gray-800 mb-2">Judul Keluhan</label>
-                    <input type="text" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3" placeholder="Contoh: AC tidak dingin">
+                    <input type="text" name="judul" value="{{ old('judul') }}" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3" placeholder="Contoh: AC tidak dingin">
                 </div>
 
-                <!-- deskripsi -->
+                <!-- desc -->
                 <div class="mb-6">
                     <label class="block text-sm font-semibold text-gray-800 mb-2">Deskripsi</label>
-                    <textarea rows="4" class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 resize-none" placeholder="Jelaskan kendala yang terjadi, kapan mulai terlihat, dan dampaknya."></textarea>
+                    <textarea name="deskripsi" rows="4" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 resize-none" placeholder="Jelaskan kendala yang terjadi, kapan mulai terlihat, dan dampaknya.">{{ old('deskripsi') }}</textarea>
                 </div>
 
                 <!-- up foto -->
@@ -101,50 +107,47 @@
                             </div>
                             <div>
                                 <p class="text-sm font-semibold text-gray-800">Unggah foto kondisi fasilitas</p>
-                                <p class="text-xs text-gray-500">Format JPG atau PNG.</p>
+                                <p class="text-xs text-gray-500">Format JPG atau PNG. Maks 2MB.</p>
                             </div>
                         </div>
-                        <button type="button" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-md font-medium text-sm transition-colors shadow-sm">
-                            Pilih Foto
-                        </button>
+                        <input type="file" name="foto" accept="image/*" class="text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-[#1a4731] file:text-white hover:file:bg-[#123422]">
                     </div>
                 </div>
 
                 <hr class="border-gray-200 mb-6">
 
-                <!-- tombol buat laporan -->
+                <!-- tombol -->
                 <div class="flex justify-end gap-3">
-                    <a href="/laporan" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2.5 rounded-md font-medium text-sm transition-colors shadow-sm">
+                    <a href="{{ route('laporan.index') }}" class="bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2.5 rounded-md font-medium text-sm transition-colors shadow-sm">
                         Batal
                     </a>
-                    <button type="button" class="bg-[#1a4731] hover:bg-[#123422] text-white px-6 py-2.5 rounded-md font-medium text-sm transition-colors shadow-sm">
+                    <button type="submit" class="bg-[#1a4731] hover:bg-[#123422] text-white px-6 py-2.5 rounded-md font-medium text-sm transition-colors shadow-sm">
                         Kirim Laporan
                     </button>
                 </div>
 
             </form>
         </div>
-
     </main>
 
     <!-- dropdown -->
     <script>
         const dataRuangan = {
-            'biru': ['Ruang Kuliah B.302', 'Ruang Dosen', 'Toilet Sayap Barat'],
-            'baru': ['Perpustakaan', 'Ruang Rapat Lt. 2', 'Lobi Utama'],
-            'abu': ['Lab RPL', 'Ruang Diskusi', 'Lab iMac']
+            'Gedung Biru': ['Ruang Kuliah B.302', 'Ruang Dosen', 'Toilet Sayap Barat'],
+            'Gedung Baru': ['Lab. Bahasa', 'Perpustakaan', 'Lobi Utama'],
+            'Gedung Abu': ['Lab. Embedded', 'Lab. RPL', 'Lab. iMac']
         };
 
         const dataFasilitas = {
-            'Ruang Kuliah B.302': ['AC / Pendingin', 'Proyektor', 'Kursi & Meja'],
-            'Ruang Dosen': ['AC / Pendingin', 'Meja Dosen', 'Stopkontak'],
-            'Toilet Sayap Barat': ['Kran Air', 'Pintu', 'Lampu'],
-            'Perpustakaan': ['AC / Pendingin', 'Proyektor', 'Sound System'],
-            'Ruang Rapat Lt. 2': ['AC / Pendingin', 'Smart TV', 'Meja Rapat'],
+            'Ruang Kuliah B.302': ['AC', 'Proyektor', 'Kursi & Meja', 'Smart TV', 'Papan Tulis'],
+            'Ruang Dosen': ['AC', 'Meja Dosen', 'Kelistrikan'],
+            'Toilet Sayap Barat': ['Sanitasi', 'Pintu', 'Lampu', 'Sabun'],
+            'Lab. Bahasa': ['AC', 'Komputer', 'Wifi',  'Proyektor', 'Papan Tulis'],
+            'Perpustakaan': ['AC', 'Wifi', 'Meja', 'Kursi', 'Loker', 'Rak Buku'],
             'Lobi Utama': ['Lampu', 'Sofa', 'Tanaman'],
-            'Lab RPL': ['AC / Pendingin', 'Meja Baca', 'Lampu'],
-            'Ruang Diskusi': ['AC / Pendingin', 'Papan Tulis', 'Meja'],
-            'Lab iMac': ['AC / Pendingin', 'Komputer', 'Wifi']
+            'Lab. Embedded': ['AC', 'Komputer', 'Wifi', 'Proyektor', 'Papan Tulis'],
+            'Lab. RPL': ['AC', 'Komputer', 'Wifi', 'Meja', 'Kursi', 'Proyektor', 'Papan Tulis'],
+            'Lab. iMac': ['AC', 'Komputer', 'Wifi', 'Meja', 'Kursi', 'Smart TV']
         };
 
         const gedungSelect = document.getElementById('gedung');
@@ -172,7 +175,6 @@
 
         ruanganSelect.addEventListener('change', function() {
             fasilitasSelect.innerHTML = '<option value="" disabled selected>Pilih Fasilitas</option>';
-
             const ruangan = this.value;
             if (dataFasilitas[ruangan]) {
                 dataFasilitas[ruangan].forEach(fasilitas => {
