@@ -52,11 +52,12 @@
         <span aria-hidden="true" class="h-px flex-1 bg-[#e2e5e0]"></span>
     </div>
 
-    <button type="button" disabled
-    class="flex min-h-11 w-full items-center justify-center gap-2 rounded
+    <a href="{{ route('google.login') }}" class="flex min-h-11 w-full items-center justify-center gap-2 rounded
                border border-[#e2e5e0] px-3 py-2 text-sm font-semibold md:min-h-10">
-    <x-icon name="Google"> Masuk dengan akun Google</x-icon>
-</button>
+        <x-icon name="google" />
+        Masuk dengan akun Google
+    </a>
+    <x-input-error :messages="$errors->get('google')" class="mt-2" />
 
 <script>
     const passwordInput = document.getElementById('login-password');

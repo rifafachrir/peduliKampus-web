@@ -5,6 +5,7 @@ use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResponBarangController;
 use Illuminate\Support\Facades\Route;
+use App\App\Http\Controllers\Auth\AuthenticatedSessionController;
 
 Route::get('/', function () {
     return view('pages.map');
@@ -36,6 +37,8 @@ Route::get('/detail-laporan', function () {
 });
 
 Route::redirect('/lost-Found', '/lost-found');
+Route::get('/buat-lostFound', [LaporanBarangController::class, 'create'])->middleware('auth');
+
 
 Route::prefix('lost-found')->scopeBindings()->group(function () {
     Route::get('/', [LaporanBarangController::class, 'index'])->name('lostFound');
@@ -62,6 +65,7 @@ Route::prefix('lost-found')->scopeBindings()->group(function () {
     });
 });
 
-Route::get('/buat-lostFound', [LaporanBarangController::class, 'create'])->middleware('auth');
+
+
 
 require __DIR__.'/auth.php';
