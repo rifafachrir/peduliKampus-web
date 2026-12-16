@@ -1,11 +1,11 @@
 <?php
 
 use App\Http\Controllers\LaporanBarangController;
+use App\Http\Controllers\LaporanFasilitasController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResponBarangController;
 use Illuminate\Support\Facades\Route;
-use App\App\Http\Controllers\Auth\AuthenticatedSessionController;
 
 Route::get('/', function () {
     return view('pages.map');
@@ -23,24 +23,17 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
-use App\Http\Controllers\LaporanFasilitasController;
 
+Route::resource('laporan', LaporanFasilitasController::class)
+    ->only(['index', 'create', 'store', 'show'])
+    ->middlewareFor(['create', 'store'], 'auth');
 
-Route::get('/laporan', function () {
-    return view('laporan');
-})->name('laporan');
-
-// Route::get('/laporan', function () {
-//     return view('laporan');
-// })->middleware(['auth', 'verified'])->name('laporan');
-
-Route::get('/detail-laporan', function () {
-    return view('detail-laporan');
-});
+Route::redirect('/laporanFasilitas', '/laporan')->name('laporan');
+Route::redirect('/detail-laporan', '/laporan');
+Route::get('/buat-laporan', [LaporanFasilitasController::class, 'create'])->middleware('auth')->name('buatLaporan');
 
 Route::redirect('/lost-Found', '/lost-found');
 Route::get('/buat-lostFound', [LaporanBarangController::class, 'create'])->middleware('auth');
-
 
 Route::prefix('lost-found')->scopeBindings()->group(function () {
     Route::get('/', [LaporanBarangController::class, 'index'])->name('lostFound');
@@ -61,14 +54,8 @@ Route::prefix('lost-found')->scopeBindings()->group(function () {
         Route::patch('/{laporanBarang}/respons/{respon}', [ResponBarangController::class, 'update'])->name('lostFound.respons.update');
         Route::delete('/{laporanBarang}/respons/{respon}', [ResponBarangController::class, 'destroy'])->name('lostFound.respons.destroy');
 
-        Route::get('/buat-laporan', function () {
-            return view('buat-laporan');
-        })->name('buatLaporan');
+        Route::redirect('/buat-laporan', '/buat-laporan');
     });
 });
-
-Route::resource('laporan', LaporanFasilitasController::class);
-
-
 
 require __DIR__.'/auth.php';

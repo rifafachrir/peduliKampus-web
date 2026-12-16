@@ -35,7 +35,7 @@
                     'bg-[#e6efe9] text-[#1a4731]' => $active === 'peta',
                     'hover:text-[#1a4731]' => $active !== 'peta',
                 ])>Peta Kampus</a>
-            <a href="{{ route('laporan') }}" @if ($active === 'laporan') aria-current="page" @endif
+            <a href="{{ route('laporan.index') }}" @if ($active === 'laporan') aria-current="page" @endif
                 @class([
                     'rounded-md px-4 py-3 transition-colors lg:px-3 lg:py-2 xl:px-4',
                     'bg-[#e6efe9] text-[#1a4731]' => $active === 'laporan',

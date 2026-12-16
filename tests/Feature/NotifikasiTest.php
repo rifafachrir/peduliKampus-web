@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\LaporanBarang;
+use App\Models\LaporanFasilitas;
 use App\Models\Notifikasi;
 use App\Models\User;
 
@@ -61,7 +62,23 @@ test('the same notification popup renders on the facility and account navigation
 
     $this->actingAs($user);
 
-    foreach (['/laporan', '/buat-laporan', '/detail-laporan', '/dashboard', '/profile'] as $url) {
+    $this->post(route('laporan.store'), [
+        'judul' => 'Papan tulis rusak',
+        'gedung' => 'Gedung Biru',
+        'ruangan' => 'Ruang 101',
+        'jenis_fasilitas' => 'Papan tulis',
+        'deskripsi' => 'Permukaannya terkelupas.',
+    ])->assertRedirectToRoute('laporan.index');
+
+    $laporan = LaporanFasilitas::query()->sole();
+
+    foreach ([
+        route('laporan.index'),
+        route('buatLaporan'),
+        route('laporan.show', $laporan),
+        route('dashboard'),
+        route('profile.edit'),
+    ] as $url) {
         $this->get($url)->assertOk()->assertSee(['Notifikasi, 1 belum dibaca', 'Notifikasi yang sama']);
     }
 });

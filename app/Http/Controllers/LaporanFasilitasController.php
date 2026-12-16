@@ -57,12 +57,12 @@ class LaporanFasilitasController extends Controller
             })
             ->count();
 
-        return view('laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai'));
+        return view('pages.laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai'));
     }
 
     public function create()
     {
-        return view('buat-laporan');
+        return view('pages.buat-laporan');
     }
 
     public function store(Request $request)
@@ -91,7 +91,7 @@ class LaporanFasilitasController extends Controller
     public function show($id)
     {
         $laporan = LaporanFasilitas::tampil()->findOrFail($id);
-        return view('detail-laporan', compact('laporan'));
+        return view('pages.detail-laporan', compact('laporan'));
     }
 
     public function edit($id) {}
