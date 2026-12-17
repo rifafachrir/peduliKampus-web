@@ -41,8 +41,9 @@ class AuthenticatedSessionController extends Controller
             return redirect()->route('verification.notice')->with('status', 'verification-code-sent');
         }
 
+       
         if ($user->role === 'pengelola') {
-            return redirect()->intended('/buat-laporan');
+            return redirect()->route('pengelola.laporan.index');
         }
 
         return redirect()->intended(route('home', absolute: false));

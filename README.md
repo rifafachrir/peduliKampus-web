@@ -56,3 +56,22 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 ## License
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# Cara memasang ke peduliKampus-web
+
+Tabel `laporan_fasilitas` dan model `LaporanFasilitas` milik teman, tidak dibuat/ditimpa di sini.
+
+1. Salin `app/`, `database/`, `resources/views/pengelola/`, dan `routes/pengelola.php` ke proyek.
+2. Di model teman `app/Models/LaporanFasilitas.php` tambahkan di dalam class:
+       use \App\Models\Concerns\TindakLanjutPengelola;
+3. Di routes/web.php teman, sebelum `require __DIR__.'/auth.php';` tambahkan:
+       require __DIR__.'/pengelola.php';
+4. `php artisan migrate`   (hanya membuat tabel tindak_lanjuts; kolom `role` sudah ada di tabel users teman)
+5. `php artisan db:seed --class=AkunPengelolaSeeder`   (lewati jika PengelolaSeeder teman sudah membuat akun pengelola)
+   Login lewat halaman login biasa: pengelola@kampuscare.test / pengelola123 (ganti setelah masuk)
+6. `php artisan storage:link`
+7. `npm run dev` + `php artisan serve`, buka `/pengelola/laporan`
+
+Opsional (arahkan pengelola setelah login): di AuthenticatedSessionController@store, sebelum redirect:
+    if ($request->user()->role === 'pengelola') {
+        return redirect()->route('pengelola.laporan.index');
+    }
