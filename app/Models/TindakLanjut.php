@@ -18,4 +18,12 @@ class TindakLanjut extends Model
     {
         return $this->belongsTo(User::class, 'user_id');
     }
+
+    public function permintaanPeninjauanUlang(): BelongsTo
+    {
+        return $this->belongsTo(
+            PermintaanPeninjauanUlang::class,
+            'permintaan_peninjauan_ulang_id'
+        );
+    }
 }
