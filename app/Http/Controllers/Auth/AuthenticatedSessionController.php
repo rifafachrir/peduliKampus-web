@@ -34,6 +34,13 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
 
         $user = $request->user();
+
+        if (! $user->hasVerifiedEmail()) {
+            $user->sendEmailVerificationNotification();
+
+            return redirect()->route('verification.notice')->with('status', 'verification-code-sent');
+        }
+
         if ($user->role === 'pengelola') {
             return redirect()->intended('/buat-laporan');
         }

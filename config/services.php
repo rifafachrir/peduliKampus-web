@@ -39,7 +39,9 @@ return [
         'client_id' => env('GOOGLE_CLIENT_ID'),
         'client_secret' => env('GOOGLE_CLIENT_SECRET'),
         'redirect' => env('GOOGLE_REDIRECT_URI'),
+        'guzzle' => [
+            'verify' => env('GOOGLE_CA_BUNDLE') ?: true,
+        ],
     ],
-
 
 ];

@@ -42,10 +42,10 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        event(new Registered($user));
-
         Auth::login($user);
 
-        return redirect(route('home', absolute: false));
+        event(new Registered($user));
+
+        return redirect()->route('verification.notice')->with('status', 'verification-code-sent');
     }
 }
