@@ -3,12 +3,16 @@
 namespace App\Models;
 
 use App\Models\Concerns\TindakLanjutPengelola;
+use App\Models\PermintaanPeninjauanUlang;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany; 
 
 class LaporanFasilitas extends Model
 {
-    use HasFactory;
+   protected $casts = [
+    'selesai_pada' => 'datetime',
+    ];
     use TindakLanjutPengelola;
 
     protected $table = 'laporan_fasilitas';
@@ -36,5 +40,10 @@ class LaporanFasilitas extends Model
                      ->where('selesai_pada', '>=', now()->subDays(30));
               });
         });
+    }
+    public function permintaanPeninjauanUlang(): HasMany
+    {
+        return $this->hasMany(PermintaanPeninjauanUlang::class, 'laporan_id')
+            ->latest();
     }
 }

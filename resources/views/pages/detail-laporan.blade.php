@@ -128,6 +128,108 @@
                 @endforelse
             </div>
 
+            <!-- pengajuan peninjauan ulang -->
+            @auth
+                @if (auth()->id() === $laporan->user_id && $laporan->status === 'Selesai')
+                    @php
+                        $permintaanMenunggu = $laporan->permintaanPeninjauanUlang()
+                            ->where('status', 'Menunggu')
+                            ->exists();
+
+                        $jumlahResponsPeninjauan = $laporan->tindakLanjuts()
+                            ->where('tipe', 'pengelola')
+                            ->whereNotNull('permintaan_peninjauan_ulang_id')
+                            ->count();
+                    @endphp
+
+                    <div class="mb-8 rounded-lg border border-amber-300 bg-amber-50 p-5">
+                        <h3 class="text-lg font-bold text-gray-900">
+                            Ajukan Peninjauan Ulang
+                        </h3>
+
+                        <p class="mt-2 text-sm text-gray-700">
+                            Jika perbaikan belum sesuai atau masalah masih terjadi,
+                            kamu dapat meminta Pengelola meninjau kembali laporan ini.
+                        </p>
+
+                        <p class="mt-2 text-xs text-gray-600">
+                            Respons peninjauan ulang:
+                            {{ $jumlahResponsPeninjauan }} dari 2 digunakan.
+                        </p>
+
+                        @if ($permintaanMenunggu)
+                            <p class="mt-4 rounded-md bg-white p-3 text-sm font-semibold text-amber-800">
+                                Permintaan peninjauan ulang kamu sedang menunggu respons Pengelola.
+                            </p>
+                        @elseif ($jumlahResponsPeninjauan >= 2)
+                            <p class="mt-4 rounded-md bg-white p-3 text-sm font-semibold text-red-700">
+                                Kesempatan peninjauan ulang sudah habis.
+                            </p>
+                        @else
+                            <form
+                                action="{{ route('laporan.peninjauan-ulang.store', $laporan->id) }}"
+                                method="POST"
+                                enctype="multipart/form-data"
+                                class="mt-4"
+                            >
+                                @csrf
+
+                                <div class="mb-4">
+                                    <label for="alasan" class="mb-2 block text-sm font-semibold text-gray-800">
+                                        Alasan Peninjauan Ulang *
+                                    </label>
+
+                                    <textarea
+                                        id="alasan"
+                                        name="alasan"
+                                        rows="4"
+                                        required
+                                        maxlength="1000"
+                                        class="block w-full rounded-md border border-gray-300 bg-white p-3 text-sm focus:border-[#1a4731] focus:ring-[#1a4731]"
+                                        placeholder="Jelaskan mengapa laporan perlu ditinjau ulang..."
+                                    >{{ old('alasan') }}</textarea>
+
+                                    @error('alasan')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div class="mb-4">
+                                    <label for="foto_bukti" class="mb-2 block text-sm font-semibold text-gray-800">
+                                        Foto Bukti (Opsional)
+                                    </label>
+
+                                    <input
+                                        type="file"
+                                        id="foto_bukti"
+                                        name="foto_bukti"
+                                        accept="image/png,image/jpeg"
+                                        class="block w-full rounded-md border border-gray-300 bg-white p-3 text-sm"
+                                    >
+
+                                    <p class="mt-1 text-xs text-gray-500">
+                                        JPG atau PNG, maksimal 2 MB.
+                                    </p>
+
+                                    @error('foto_bukti')
+                                        <p class="mt-1 text-xs text-red-600">{{ $message }}</p>
+                                    @enderror
+                                </div>
+
+                                <div class="flex justify-end">
+                                    <button
+                                        type="submit"
+                                        class="rounded-md bg-[#1a4731] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#123422]"
+                                    >
+                                        Ajukan Peninjauan Ulang
+                                    </button>
+                                </div>
+                            </form>
+                        @endif
+                    </div>
+                @endif
+            @endauth
+
             <!-- tindak lanjut pelapor -->
             <div>
                 <div class="flex justify-between items-end mb-3">

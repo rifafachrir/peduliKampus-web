@@ -11,7 +11,7 @@ class Laporan extends Model
 {
     use HasFactory;
 
-   
+    // Sesuaikan jika nama tabel di proyek temanmu berbeda
     protected $table = 'laporans';
 
     protected $guarded = [];

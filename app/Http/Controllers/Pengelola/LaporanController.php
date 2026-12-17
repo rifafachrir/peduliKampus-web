@@ -7,6 +7,7 @@ use App\Http\Requests\Pengelola\UpdateTindakLanjutRequest;
 use App\Models\LaporanFasilitas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+//use App\Models\PermintaanPeninjauanUlang;
 
 class LaporanController extends Controller
 {
@@ -51,39 +52,93 @@ class LaporanController extends Controller
     }
 
     public function show(LaporanFasilitas $laporan)
-    {
-        $laporan->load('tindakLanjuts.pengelola');
+{
+    $laporan->load([
+        'tindakLanjuts.pengelola',
+        'tindakLanjuts.permintaanPeninjauanUlang',
+        'permintaanPeninjauanUlang.pelapor',
+    ]);
 
-        return view('pengelola.laporan.show', compact('laporan'));
-    }
+    $jumlahResponsPeninjauanUlang = $laporan->tindakLanjuts()
+        ->where('tipe', 'pengelola')
+        ->whereNotNull('permintaan_peninjauan_ulang_id')
+        ->count();
+
+    $sisaResponsPeninjauanUlang = max(
+        0,
+        2 - $jumlahResponsPeninjauanUlang
+    );
+
+    $permintaanAktif = $laporan->permintaanPeninjauanUlang()
+        ->where('status', 'Menunggu')
+        ->latest()
+        ->first();
+
+    return view('pengelola.laporan.show', compact(
+        'laporan',
+        'jumlahResponsPeninjauanUlang',
+        'sisaResponsPeninjauanUlang',
+        'permintaanAktif'
+    ));
+}
 
     public function update(UpdateTindakLanjutRequest $request, LaporanFasilitas $laporan)
-    {
-        if ($laporan->sudah_ditutup) {
-            return back()->with('error', 'Laporan ini sudah ditutup dan tidak bisa diubah.');
+{
+    if ($laporan->sudah_ditutup) {
+        return back()->with('error', 'Laporan ini sudah ditutup dan tidak bisa diubah.');
+    }
+
+    DB::transaction(function () use ($request, $laporan) {
+
+      
+        $permintaan = $laporan->permintaanPeninjauanUlang()
+            ->where('status', 'Menunggu')
+            ->latest()
+            ->first();
+
+      
+        if ($permintaan) {
+
+      
+            $jumlahRespons = $laporan->tindakLanjuts()
+                ->where('tipe', 'pengelola')
+                ->whereNotNull('permintaan_peninjauan_ulang_id')
+                ->count();
+
+            if ($jumlahRespons >= 2) {
+                abort(403, 'Kesempatan respons peninjauan ulang sudah habis.');
+            }
         }
 
-        DB::transaction(function () use ($request, $laporan) {
-            $path = $request->hasFile('foto_bukti')
-                ? $request->file('foto_bukti')->store('bukti-perbaikan', 'public')
-                : null;
+        $path = $request->hasFile('foto_bukti')
+            ? $request->file('foto_bukti')->store('bukti-perbaikan', 'public')
+            : null;
 
-            $laporan->tindakLanjuts()->create([
-                'user_id'         => $request->user()?->id,
-                'status'          => $request->status,
-                'catatan'         => $request->catatan,
-                'foto_bukti_path' => $path,
+        $laporan->tindakLanjuts()->create([
+            'user_id' => $request->user()?->id,
+            'status' => $request->status,
+            'catatan' => $request->catatan,
+            'foto_bukti_path' => $path,
+            'tipe' => 'pengelola',
+            'permintaan_peninjauan_ulang_id' => $permintaan?->id,
+        ]);
+
+        $laporan->update([
+            'status' => $request->status,
+            'selesai_pada' => in_array($request->status, ['Selesai', 'Ditolak']) ? now() : null,
+            'alasan_penolakan' => $request->status === 'Ditolak' ? $request->catatan : null,
+        ]);
+
+        // Tandai permintaan sudah ditangani jika laporan ditutup
+        if ($permintaan && in_array($request->status, ['Selesai', 'Ditolak'])) {
+            $permintaan->update([
+                'status' => $request->status,
             ]);
+        }
+    });
 
-            $laporan->update([
-                'status'           => $request->status,
-                'selesai_pada'     => in_array($request->status, ['Selesai', 'Ditolak']) ? now() : null,
-                'alasan_penolakan' => $request->status === 'Ditolak' ? $request->catatan : null,
-            ]);
-        });
-
-        return redirect()
-            ->route('pengelola.laporan.index')
-            ->with('success', "Respons untuk #{$laporan->kode_laporan} berhasil disimpan.");
-    }
+    return redirect()
+        ->route('pengelola.laporan.index')
+        ->with('success', "Respons untuk #{$laporan->kode_laporan} berhasil disimpan.");
+}
 }

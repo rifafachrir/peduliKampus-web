@@ -8,25 +8,20 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * Tambahkan ke model LaporanFasilitas milik teman:
- *     use \App\Models\Concerns\TindakLanjutPengelola;
- * Isinya hanya relasi, scope, dan helper tampilan untuk sisi pengelola.
- */
+
 trait TindakLanjutPengelola
 {
-    
+
     public function tindakLanjuts(): HasMany
     {
     return $this->hasMany(TindakLanjut::class, 'laporan_id')->latest();
     }
 
-    // Hanya terpakai jika tabel teman punya kolom user_id
     public function pelapor(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
-
+       
     /* ---------- Scope ---------- */
 
     public function scopeAktif(Builder $q): Builder

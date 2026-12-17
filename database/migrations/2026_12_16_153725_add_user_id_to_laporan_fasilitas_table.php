@@ -8,19 +8,22 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('laporan_fasilitas', function (Blueprint $table) {
-            if (!Schema::hasColumn('laporan_fasilitas', 'user_id')) {
-                $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
-            }
-        });
+        if (!Schema::hasColumn('laporan_fasilitas', 'user_id')) {
+            Schema::table('laporan_fasilitas', function (Blueprint $table) {
+                $table->foreignId('user_id')
+                    ->nullable()
+                    ->constrained('users')
+                    ->cascadeOnDelete();
+            });
+        }
     }
 
-    public function down(): void
+        public function down(): void
     {
-        Schema::table('laporan_fasilitas', function (Blueprint $table) {
-            if (Schema::hasColumn('laporan_fasilitas', 'user_id')) {
+        if (Schema::hasColumn('laporan_fasilitas', 'user_id')) {
+            Schema::table('laporan_fasilitas', function (Blueprint $table) {
                 $table->dropConstrainedForeignId('user_id');
-            }
-        });
+            });
+        }
     }
 };

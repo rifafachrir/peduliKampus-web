@@ -14,4 +14,7 @@ Schedule::command('model:prune', ['--model' => [LaporanBarang::class]])
     ->everyMinute()
     ->withoutOverlapping(10);
 
+Schedule::command('laporan:kirim-notifikasi-terlambat')
+    ->daily()
+    ->withoutOverlapping();
 DevCommands::artisan('schedule:work --no-interaction', 'scheduler');

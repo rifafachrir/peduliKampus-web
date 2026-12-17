@@ -6,6 +6,7 @@ use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResponBarangController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PermintaanPeninjauanUlangController;
 
 Route::get('/', function () {
     return view('pages.map');
@@ -22,6 +23,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::post(
+    '/laporan/{laporan}/peninjauan-ulang',
+    [PermintaanPeninjauanUlangController::class, 'store']
+    )->name('laporan.peninjauan-ulang.store');
 });
 
 Route::resource('laporan', LaporanFasilitasController::class)
