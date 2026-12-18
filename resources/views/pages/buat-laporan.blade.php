@@ -50,9 +50,9 @@
                         <div class="relative">
                             <select id="gedung" name="gedung" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-600">
                                 <option value="" disabled selected>Pilih Gedung</option>
-                                <option value="Gedung Biru">Gedung Biru</option>
-                                <option value="Gedung Baru">Gedung Baru</option>
-                                <option value="Gedung Abu">Gedung Abu</option>
+                                @foreach (array_keys($daftarFasilitas) as $namaGedung)
+                                    <option value="{{ $namaGedung }}" @selected(old('gedung', request('gedung')) === (string) $namaGedung)>{{ $namaGedung }}</option>
+                                @endforeach
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -132,61 +132,43 @@
 
     <!-- dropdown -->
     <script>
-        const dataRuangan = {
-            'Gedung Biru': ['Ruang Kuliah B.302', 'Ruang Dosen', 'Toilet Sayap Barat'],
-            'Gedung Baru': ['Lab. Bahasa', 'Perpustakaan', 'Lobi Utama'],
-            'Gedung Abu': ['Lab. Embedded', 'Lab. RPL', 'Lab. iMac']
-        };
-
-        const dataFasilitas = {
-            'Ruang Kuliah B.302': ['AC', 'Proyektor', 'Kursi & Meja', 'Smart TV', 'Papan Tulis'],
-            'Ruang Dosen': ['AC', 'Meja Dosen', 'Kelistrikan'],
-            'Toilet Sayap Barat': ['Sanitasi', 'Pintu', 'Lampu', 'Sabun'],
-            'Lab. Bahasa': ['AC', 'Komputer', 'Wifi',  'Proyektor', 'Papan Tulis'],
-            'Perpustakaan': ['AC', 'Wifi', 'Meja', 'Kursi', 'Loker', 'Rak Buku'],
-            'Lobi Utama': ['Lampu', 'Sofa', 'Tanaman'],
-            'Lab. Embedded': ['AC', 'Komputer', 'Wifi', 'Proyektor', 'Papan Tulis'],
-            'Lab. RPL': ['AC', 'Komputer', 'Wifi', 'Meja', 'Kursi', 'Proyektor', 'Papan Tulis'],
-            'Lab. iMac': ['AC', 'Komputer', 'Wifi', 'Meja', 'Kursi', 'Smart TV']
-        };
+        const daftarFasilitas = {{ Js::from($daftarFasilitas) }};
+        const ruanganTerpilih = {{ Js::from(old('ruangan', request('ruangan'))) }};
+        const fasilitasTerpilih = {{ Js::from(old('jenis_fasilitas')) }};
 
         const gedungSelect = document.getElementById('gedung');
         const ruanganSelect = document.getElementById('ruangan');
         const fasilitasSelect = document.getElementById('fasilitas');
 
+        function isiPilihan(select, placeholder, pilihan, terpilih = null) {
+            const defaultOption = new Option(placeholder, '', true, true);
+            defaultOption.disabled = true;
+            select.replaceChildren(defaultOption);
+
+            pilihan.forEach(nilai => select.add(new Option(nilai, nilai, false, nilai === terpilih)));
+            select.disabled = pilihan.length === 0;
+            select.classList.toggle('text-gray-400', select.disabled);
+        }
+
+        function isiRuangan(terpilih = null) {
+            const ruangan = daftarFasilitas[gedungSelect.value] ?? {};
+            isiPilihan(ruanganSelect, 'Pilih Ruangan', Object.keys(ruangan), terpilih);
+        }
+
+        function isiFasilitas(terpilih = null) {
+            const fasilitas = daftarFasilitas[gedungSelect.value]?.[ruanganSelect.value] ?? [];
+            isiPilihan(fasilitasSelect, 'Pilih Fasilitas', fasilitas, terpilih);
+        }
+
         gedungSelect.addEventListener('change', function() {
-            ruanganSelect.innerHTML = '<option value="" disabled selected>Pilih Ruangan</option>';
-            fasilitasSelect.innerHTML = '<option value="" disabled selected>Pilih Fasilitas</option>';
-            fasilitasSelect.disabled = true;
-            fasilitasSelect.classList.add('text-gray-400');
-
-            const gedung = this.value;
-            if (dataRuangan[gedung]) {
-                dataRuangan[gedung].forEach(ruangan => {
-                    const option = document.createElement('option');
-                    option.value = ruangan;
-                    option.textContent = ruangan;
-                    ruanganSelect.appendChild(option);
-                });
-                ruanganSelect.disabled = false;
-                ruanganSelect.classList.remove('text-gray-400');
-            }
+            isiRuangan();
+            isiFasilitas();
         });
 
-        ruanganSelect.addEventListener('change', function() {
-            fasilitasSelect.innerHTML = '<option value="" disabled selected>Pilih Fasilitas</option>';
-            const ruangan = this.value;
-            if (dataFasilitas[ruangan]) {
-                dataFasilitas[ruangan].forEach(fasilitas => {
-                    const option = document.createElement('option');
-                    option.value = fasilitas;
-                    option.textContent = fasilitas;
-                    fasilitasSelect.appendChild(option);
-                });
-                fasilitasSelect.disabled = false;
-                fasilitasSelect.classList.remove('text-gray-400');
-            }
-        });
+        ruanganSelect.addEventListener('change', () => isiFasilitas());
+
+        isiRuangan(ruanganTerpilih);
+        isiFasilitas(fasilitasTerpilih);
     </script>
 </body>
 </html>

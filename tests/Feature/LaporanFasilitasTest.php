@@ -12,6 +12,75 @@ test('guests can read the facility report list and must log in to submit a repor
     $this->post(route('laporan.store'))->assertRedirect(route('login'));
 });
 
+test('the campus map displays report statuses by building, room and facility', function () {
+    $this->freezeTime();
+    $pelapor = User::factory()->create();
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+    $laporan->update(['ruangan' => 'Ruang Kuliah B.302']);
+    $diproses = $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-002',
+        'judul' => 'AC tidak dingin',
+        'jenis_fasilitas' => 'AC',
+        'status' => 'Diproses',
+    ]);
+    $diproses->save();
+    $selesai = $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-003',
+        'judul' => 'Pintu selesai diperbaiki',
+        'ruangan' => 'Toilet Sayap Barat',
+        'jenis_fasilitas' => 'Pintu',
+        'status' => 'Selesai',
+        'selesai_pada' => now(),
+    ]);
+    $selesai->save();
+    $arsip = $selesai->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-004',
+        'judul' => 'Laporan lama',
+        'selesai_pada' => now()->subDays(31),
+    ]);
+    $arsip->save();
+    $gedungLain = $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-005',
+        'judul' => 'Keluhan gedung lain',
+        'gedung' => 'Gedung Baru',
+    ]);
+    $gedungLain->save();
+
+    $response = $this->get(route('home', ['gedung' => 'Gedung Biru']));
+
+    $response->assertOk()
+        ->assertSeeText('Denah Gedung Biru')
+        ->assertSeeText('Proyektor rusak')
+        ->assertSeeText('AC tidak dingin')
+        ->assertSeeText('Pintu selesai diperbaiki')
+        ->assertSee(route('laporan.show', $laporan))
+        ->assertSee(route('laporan.create', ['gedung' => 'Gedung Biru', 'ruangan' => 'Ruang Kuliah B.302']))
+        ->assertDontSeeText('Laporan lama')
+        ->assertDontSeeText('Keluhan gedung lain');
+
+    $ruangan = collect($response->viewData('ruangan'))->keyBy('nama');
+    expect($ruangan['Ruang Kuliah B.302']['status'])->toBe('Menunggu');
+    expect($ruangan['Ruang Kuliah B.302']['fasilitas']['AC'])->toBe('Diproses');
+    expect($ruangan['Ruang Kuliah B.302']['fasilitas']['Proyektor'])->toBe('Menunggu');
+    expect($ruangan['Toilet Sayap Barat']['status'])->toBe('Normal');
+});
+
+test('the campus map and report form include previously reported locations', function () {
+    $pelapor = User::factory()->create();
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+    $laporan->update(['gedung' => 'Gedung Lama', 'ruangan' => 'Ruang 101']);
+
+    $this->get(route('home', ['gedung' => 'Gedung Lama']))->assertOk()
+        ->assertSeeText('Denah Gedung Lama')
+        ->assertSeeText('Ruang 101')
+        ->assertSeeText('Proyektor rusak');
+
+    $response = $this->actingAs($pelapor)->get(route('laporan.create', ['gedung' => 'Gedung Lama', 'ruangan' => 'Ruang 101']));
+
+    $response->assertOk()->assertSeeText('Gedung Lama');
+    expect($response->viewData('daftarFasilitas')['Gedung Lama']['Ruang 101'])->toBe(['Proyektor']);
+});
+
 test('a campus manager can open reports from the shared navigation and report list', function () {
     Storage::fake('public');
     [$pengelola, $pengelolaLain] = User::factory()->count(2)->create(['role' => 'pengelola']);

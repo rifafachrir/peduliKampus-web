@@ -7,13 +7,77 @@ use App\Models\Notifikasi;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 use RuntimeException;
 use Throwable;
 
 class LaporanFasilitasController extends Controller
 {
+    public function map(Request $request): View
+    {
+        $laporan = LaporanFasilitas::tampil()->latest()->orderByDesc('id')->get([
+            'id', 'kode_laporan', 'judul', 'gedung', 'ruangan', 'jenis_fasilitas', 'status', 'selesai_pada',
+        ]);
+        $daftarFasilitas = $this->daftarFasilitas($laporan);
+        $daftarGedung = array_map('strval', array_keys($daftarFasilitas));
+        $gedung = $request->query('gedung');
+
+        if (! in_array($gedung, $daftarGedung, true)) {
+            $gedung = $daftarGedung[0];
+        }
+
+        $laporanPerRuangan = $laporan->whereStrict('gedung', $gedung)->groupBy('ruangan');
+        $ruangan = [];
+
+        foreach ($daftarFasilitas[$gedung] as $namaRuangan => $daftarJenisFasilitas) {
+            $laporanRuangan = $laporanPerRuangan->get($namaRuangan, collect());
+            $fasilitas = [];
+
+            foreach ($daftarJenisFasilitas as $jenisFasilitas) {
+                $laporanFasilitas = $laporanRuangan->whereStrict('jenis_fasilitas', $jenisFasilitas);
+                $fasilitas[$jenisFasilitas] = $this->statusFasilitas($laporanFasilitas);
+            }
+
+            $ruangan[] = [
+                'nama' => $namaRuangan,
+                'status' => $this->statusFasilitas($laporanRuangan),
+                'menunggu' => $laporanRuangan->where('status', 'Menunggu')->count(),
+                'diproses' => $laporanRuangan->where('status', 'Diproses')->count(),
+                'fasilitas' => $fasilitas,
+                'laporan' => $laporanRuangan,
+            ];
+        }
+
+        return view('pages.map', compact('daftarGedung', 'gedung', 'ruangan'));
+    }
+
+    private function daftarFasilitas(Collection $laporan): array
+    {
+        $daftarFasilitas = config('fasilitas');
+
+        foreach ($laporan as $item) {
+            $fasilitas = $daftarFasilitas[$item->gedung][$item->ruangan] ?? [];
+
+            if (! in_array($item->jenis_fasilitas, $fasilitas, true)) {
+                $daftarFasilitas[$item->gedung][$item->ruangan][] = $item->jenis_fasilitas;
+            }
+        }
+
+        return $daftarFasilitas;
+    }
+
+    private function statusFasilitas(Collection $laporan): string
+    {
+        return match (true) {
+            $laporan->contains('status', 'Menunggu') => 'Menunggu',
+            $laporan->contains('status', 'Diproses') => 'Diproses',
+            default => 'Normal',
+        };
+    }
+
     public function index(Request $request)
     {
         $query = LaporanFasilitas::tampil();
@@ -67,9 +131,12 @@ class LaporanFasilitasController extends Controller
         return view('pages.laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai'));
     }
 
-    public function create()
+    public function create(): View
     {
-        return view('pages.buat-laporan');
+        $laporan = LaporanFasilitas::tampil()->get(['gedung', 'ruangan', 'jenis_fasilitas']);
+        $daftarFasilitas = $this->daftarFasilitas($laporan);
+
+        return view('pages.buat-laporan', compact('daftarFasilitas'));
     }
 
     public function store(Request $request): RedirectResponse

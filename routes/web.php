@@ -3,14 +3,12 @@
 use App\Http\Controllers\LaporanBarangController;
 use App\Http\Controllers\LaporanFasilitasController;
 use App\Http\Controllers\NotifikasiController;
+use App\Http\Controllers\PermintaanPeninjauanUlangController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ResponBarangController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\PermintaanPeninjauanUlangController;
 
-Route::get('/', function () {
-    return view('pages.map');
-})->name('home');
+Route::get('/', [LaporanFasilitasController::class, 'map'])->name('home');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
@@ -24,8 +22,8 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
     Route::post(
-    '/laporan/{laporan}/peninjauan-ulang',
-    [PermintaanPeninjauanUlangController::class, 'store']
+        '/laporan/{laporan}/peninjauan-ulang',
+        [PermintaanPeninjauanUlangController::class, 'store']
     )->name('laporan.peninjauan-ulang.store');
 });
 
@@ -65,4 +63,3 @@ Route::prefix('lost-found')->scopeBindings()->group(function () {
 
 require __DIR__.'/pengelola.php';
 require __DIR__.'/auth.php';
-
