@@ -100,9 +100,10 @@
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">Fasilitas</label>
                         <select name="fasilitas" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-2.5 appearance-none">
                             <option value="">Semua Fasilitas</option>
-                            @foreach (['AC','Proyektor','Wifi','Komputer','Smart TV','Papan Tulis','Sanitasi','Kelistrikan','Kursi & Meja'] as $f)
-                                <option value="{{ $f }}" {{ request('fasilitas') == $f ? 'selected' : '' }}>{{ $f }}</option>
+                            @foreach ($jenisFasilitas as $jenis)
+                                <option value="{{ $jenis }}" @selected(request('fasilitas') === $jenis)>{{ $jenis }}</option>
                             @endforeach
+                            <option value="other" @selected(request('fasilitas') === 'other')>Other</option>
                         </select>
                     </div>
 
@@ -171,9 +172,7 @@
         </div>
 
         <!-- page -->
-        <div class="flex justify-center items-center mt-8 mb-4">
-            {{ $laporan->links() }}
-        </div>
+        {{ $laporan->onEachSide(1)->links('components.pagination') }}
 
     </main>
 </body>

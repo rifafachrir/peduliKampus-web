@@ -27,6 +27,24 @@ test('the public forum lists summaries and the detail shows only responses to th
         ->assertDontSee('Respons milik laporan lain.');
 });
 
+test('lost and found posts are paginated ten per page while retaining the search', function () {
+    $owner = User::factory()->create();
+    LaporanBarang::factory()->for($owner)->count(11)->create(['nama_barang' => 'Payung kampus']);
+    LaporanBarang::factory()->for($owner)->create(['nama_barang' => 'Dompet kampus']);
+
+    $firstPage = $this->get(route('lostFound', ['cari' => 'Payung']));
+
+    $firstPage->assertOk()
+        ->assertSee(route('lostFound', ['cari' => 'Payung', 'page' => 2]))
+        ->assertDontSeeText('Dompet kampus');
+    expect($firstPage->viewData('laporan'))->toHaveCount(10);
+
+    $secondPage = $this->get(route('lostFound', ['cari' => 'Payung', 'page' => 2]));
+
+    $secondPage->assertOk()->assertSeeText('Payung kampus')->assertDontSeeText('Dompet kampus');
+    expect($secondPage->viewData('laporan'))->toHaveCount(1);
+});
+
 test('owners can create, replace and delete report photos while managing reports', function () {
     $disk = Storage::fake('foto_laporan_barang');
     $owner = User::factory()->create();
@@ -74,19 +92,31 @@ test('owners can create, replace and delete report photos while managing reports
     $disk->assertMissing($report->url_foto_barang);
 });
 
-test('a report can be created without a photo', function () {
+test('a new report requires a photo', function () {
     $owner = User::factory()->create();
 
-    $this->actingAs($owner)->post(route('lostFound.store'), [
+    $this->actingAs($owner)->from(route('buatPostingan'))->post(route('lostFound.store'), [
         'nama_barang' => 'Payung',
         'lokasi_barang' => 'Perpustakaan',
         'deskripsi_barang' => 'Payung dengan gagang kayu.',
         'tanggal_kejadian' => '2026-01-03',
-    ])->assertSessionHasNoErrors();
+    ])->assertRedirect(route('buatPostingan'))
+        ->assertSessionHasErrors(['foto' => 'Foto barang wajib diunggah.']);
 
-    $report = LaporanBarang::sole();
-    expect($report->url_foto_barang)->toBeNull();
-    $this->get(route('lostFound.foto', $report))->assertNotFound();
+    $this->assertDatabaseCount('laporan_barang', 0);
+});
+
+test('an existing report without a photo requires one when edited', function () {
+    $owner = User::factory()->create();
+    $report = LaporanBarang::factory()->for($owner)->create(['url_foto_barang' => null]);
+
+    $this->actingAs($owner)->from(route('lostFound.edit', $report))->patch(route('lostFound.update', $report), [
+        'nama_barang' => 'Payung',
+        'lokasi_barang' => 'Perpustakaan',
+        'deskripsi_barang' => 'Payung dengan gagang kayu.',
+        'tanggal_kejadian' => '2026-01-03',
+    ])->assertRedirect(route('lostFound.edit', $report))
+        ->assertSessionHasErrors(['foto' => 'Foto barang wajib diunggah.']);
 });
 
 test('invalid reports and files are rejected', function () {
@@ -101,6 +131,55 @@ test('invalid reports and files are rejected', function () {
 
     $this->assertDatabaseCount('laporan_barang', 0);
     $disk->assertDirectoryEmpty('/');
+});
+
+test('the new post form preserves entered values when the uploaded photo is invalid', function () {
+    $owner = User::factory()->create();
+    $tanggalKejadian = today()->toDateString();
+    $payload = [
+        'nama_barang' => 'Tas custom',
+        'lokasi_barang' => 'Ruang baca dekat tangga',
+        'tanggal_kejadian' => $tanggalKejadian,
+        'deskripsi_barang' => 'Tas dengan gantungan <bintang>.',
+    ];
+
+    $this->actingAs($owner)->from(route('buatPostingan'))->post(route('lostFound.store'), $payload + [
+        'foto' => UploadedFile::fake()->createWithContent('bukan-gambar.txt', 'Bukan gambar'),
+    ])->assertRedirect(route('buatPostingan'))
+        ->assertSessionHasErrors('foto');
+
+    $this->withCookie(config('session.cookie'), session()->getId())->get(route('buatPostingan'))->assertOk()
+        ->assertSee('value="Tas custom"', false)
+        ->assertSee('value="Ruang baca dekat tangga"', false)
+        ->assertSee('value="'.$tanggalKejadian.'"', false)
+        ->assertSee('Tas dengan gantungan <bintang>.')
+        ->assertSeeText('File harus berupa gambar.')
+        ->assertSeeText('Pilih ulang foto jika sebelumnya sudah dipilih.');
+
+    $this->assertDatabaseCount('laporan_barang', 0);
+});
+
+test('the edit form retains entered changes after validation fails without modifying the saved post', function () {
+    $owner = User::factory()->create();
+    $report = LaporanBarang::factory()->for($owner)->create(['nama_barang' => 'Tas lama']);
+    $tanggalKejadian = today()->addDay()->toDateString();
+
+    $this->actingAs($owner)->from(route('lostFound.edit', $report))->patch(route('lostFound.update', $report), [
+        'nama_barang' => 'Tas baru',
+        'lokasi_barang' => 'Lobi utama',
+        'tanggal_kejadian' => $tanggalKejadian,
+        'deskripsi_barang' => 'Deskripsi yang diperbarui.',
+    ])->assertRedirect(route('lostFound.edit', $report))
+        ->assertSessionHasErrors('tanggal_kejadian');
+
+    $this->withCookie(config('session.cookie'), session()->getId())->get(route('lostFound.edit', $report))->assertOk()
+        ->assertSee('value="Tas baru"', false)
+        ->assertSee('value="Lobi utama"', false)
+        ->assertSee('value="'.$tanggalKejadian.'"', false)
+        ->assertSeeText('Deskripsi yang diperbarui.')
+        ->assertSeeText('Tanggal kejadian tidak boleh melebihi hari ini.');
+
+    expect($report->fresh()->nama_barang)->toBe('Tas lama');
 });
 
 test('authors can post, edit, and delete their own response on a report from another user', function () {

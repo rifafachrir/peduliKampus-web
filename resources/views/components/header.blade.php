@@ -29,6 +29,15 @@
         <div id="kampus-menu" x-bind:class="open ? 'flex' : 'hidden'"
             x-on:click="if ($event.target.closest('a')) open = false"
             class="order-4 w-full flex-col gap-2 text-sm font-medium text-gray-600 lg:order-none lg:flex lg:w-auto lg:flex-row">
+            @if (auth()->user()?->role === 'pengelola')
+            <a href="{{ route('pengelola.laporan.index') }}" @if ($active === 'pengelola-laporan') aria-current="page" @endif
+                    @class([
+                        'rounded-md px-4 py-3 transition-colors lg:px-3 lg:py-2 xl:px-4',
+                        'bg-[#e6efe9] text-[#1a4731]' => $active === 'pengelola-laporan',
+                        'hover:text-[#1a4731]' => $active !== 'pengelola-laporan',
+                    ])>Kelola Laporan</a>
+               
+            @else
             <a href="{{ route('home') }}" @if ($active === 'peta') aria-current="page" @endif
                 @class([
                     'rounded-md px-4 py-3 transition-colors lg:px-3 lg:py-2 xl:px-4',
@@ -47,14 +56,9 @@
                     'bg-[#e6efe9] text-[#1a4731]' => $active === 'lost-found',
                     'hover:text-[#1a4731]' => $active !== 'lost-found',
                 ])>Lost &amp; Found</a>
-            @if (auth()->user()?->role === 'pengelola')
-                <a href="{{ route('pengelola.laporan.index') }}" @if ($active === 'pengelola-laporan') aria-current="page" @endif
-                    @class([
-                        'rounded-md px-4 py-3 transition-colors lg:px-3 lg:py-2 xl:px-4',
-                        'bg-[#e6efe9] text-[#1a4731]' => $active === 'pengelola-laporan',
-                        'hover:text-[#1a4731]' => $active !== 'pengelola-laporan',
-                    ])>Kelola Laporan</a>
+                
             @endif
+
             @auth
                 <div class="border-t px-4 py-3 sm:hidden">
                     <p class="font-semibold text-gray-900">{{ auth()->user()->name }}</p>

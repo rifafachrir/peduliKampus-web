@@ -49,4 +49,31 @@ Alpine.data('isiNotifikasi', () => ({
     },
 }));
 
+Alpine.data('tagRespons', (peserta, terpilih) => ({
+    peserta,
+    terpilih,
+    buka: false,
+    cari: '',
+
+    get tagDipilih() {
+        return this.peserta.filter(pengguna => this.terpilih.includes(pengguna.id));
+    },
+
+    cocok(nama) {
+        return nama.toLocaleLowerCase().includes(this.cari.trim().toLocaleLowerCase());
+    },
+
+    pilih(id) {
+        const penggunaId = String(id);
+
+        if (this.peserta.some(pengguna => pengguna.id === penggunaId) && !this.terpilih.includes(penggunaId)) {
+            this.terpilih.push(penggunaId);
+        }
+    },
+
+    hapus(id) {
+        this.terpilih = this.terpilih.filter(penggunaId => penggunaId !== id);
+    },
+}));
+
 Alpine.start();

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[Fillable(['respons_barang'])]
 class ResponBarang extends Model
@@ -29,6 +30,11 @@ class ResponBarang extends Model
     public function laporanBarang(): BelongsTo
     {
         return $this->belongsTo(LaporanBarang::class, 'laporan_barang_id');
+    }
+
+    public function penggunaDitag(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'respon_barang_user', 'respon_barang_id', 'user_id');
     }
 
     protected function casts(): array

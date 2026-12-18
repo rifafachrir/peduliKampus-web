@@ -12,6 +12,143 @@ test('guests can read the facility report list and must log in to submit a repor
     $this->post(route('laporan.store'))->assertRedirect(route('login'));
 });
 
+test('the other facility filter shows reports whose facilities are outside the fixed choices', function () {
+    $this->freezeTime();
+    $pelapor = User::factory()->create();
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+    $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-002',
+        'judul' => 'Dispenser rusak',
+        'jenis_fasilitas' => 'Dispenser',
+    ])->save();
+    $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-003',
+        'judul' => 'Pintu rusak',
+        'jenis_fasilitas' => 'Pintu',
+    ])->save();
+    $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-004',
+        'judul' => 'Kipas angin lama',
+        'jenis_fasilitas' => 'Kipas angin',
+        'status' => 'Selesai',
+        'selesai_pada' => now()->subDays(31),
+    ])->save();
+
+    $response = $this->get(route('laporan.index', ['fasilitas' => 'other']));
+
+    $response->assertOk()
+        ->assertSee('<option value="other" selected>Other</option>', false)
+        ->assertSee('<option value="AC" >AC</option>', false)
+        ->assertDontSee('<option value="Dispenser"', false)
+        ->assertDontSee('<option value="Pintu"', false)
+        ->assertSeeText('Dispenser rusak')
+        ->assertSeeText('Pintu rusak')
+        ->assertDontSeeText('Kipas angin lama')
+        ->assertDontSeeText('Proyektor rusak');
+});
+
+test('facility reports are paginated ten per page while retaining the selected filter', function () {
+    $this->freezeTime();
+    $pelapor = User::factory()->create();
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+    $laporan->update(['judul' => 'Proyektor pertama']);
+
+    foreach (range(2, 11) as $nomor) {
+        $laporan->replicate()->fill([
+            'kode_laporan' => 'LAP-TEST-'.$nomor,
+            'judul' => 'Proyektor laporan '.$nomor,
+        ])->save();
+    }
+
+    $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-OTHER',
+        'judul' => 'Dispenser rusak',
+        'jenis_fasilitas' => 'Dispenser',
+    ])->save();
+
+    $pertama = $this->get(route('laporan.index', ['fasilitas' => 'Proyektor']));
+
+    $pertama->assertOk()
+        ->assertSee(route('laporan.index', ['fasilitas' => 'Proyektor', 'page' => 2]))
+        ->assertDontSeeText('Dispenser rusak')
+        ->assertDontSeeText('Proyektor pertama');
+    expect($pertama->viewData('laporan'))->toHaveCount(10);
+
+    $kedua = $this->get(route('laporan.index', ['fasilitas' => 'Proyektor', 'page' => 2]));
+
+    $kedua->assertOk()->assertSeeText('Proyektor pertama');
+    expect($kedua->viewData('laporan'))->toHaveCount(1);
+});
+
+test('the campus map displays report statuses by building, room and facility', function () {
+    $this->freezeTime();
+    $pelapor = User::factory()->create();
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+    $laporan->update(['ruangan' => 'Ruang Kuliah B.302']);
+    $diproses = $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-002',
+        'judul' => 'AC tidak dingin',
+        'jenis_fasilitas' => 'AC',
+        'status' => 'Diproses',
+    ]);
+    $diproses->save();
+    $selesai = $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-003',
+        'judul' => 'Pintu selesai diperbaiki',
+        'ruangan' => 'Toilet Sayap Barat',
+        'jenis_fasilitas' => 'Pintu',
+        'status' => 'Selesai',
+        'selesai_pada' => now(),
+    ]);
+    $selesai->save();
+    $arsip = $selesai->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-004',
+        'judul' => 'Laporan lama',
+        'selesai_pada' => now()->subDays(31),
+    ]);
+    $arsip->save();
+    $gedungLain = $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-005',
+        'judul' => 'Keluhan gedung lain',
+        'gedung' => 'Gedung Baru',
+    ]);
+    $gedungLain->save();
+
+    $response = $this->get(route('home', ['gedung' => 'Gedung Biru']));
+
+    $response->assertOk()
+        ->assertSeeText('Denah Gedung Biru')
+        ->assertSeeText('Proyektor rusak')
+        ->assertSeeText('AC tidak dingin')
+        ->assertSeeText('Pintu selesai diperbaiki')
+        ->assertSee(route('laporan.show', $laporan))
+        ->assertSee(route('laporan.create', ['gedung' => 'Gedung Biru', 'ruangan' => 'Ruang Kuliah B.302']))
+        ->assertDontSeeText('Laporan lama')
+        ->assertDontSeeText('Keluhan gedung lain');
+
+    $ruangan = collect($response->viewData('ruangan'))->keyBy('nama');
+    expect($ruangan['Ruang Kuliah B.302']['status'])->toBe('Menunggu');
+    expect($ruangan['Ruang Kuliah B.302']['fasilitas']['AC'])->toBe('Diproses');
+    expect($ruangan['Ruang Kuliah B.302']['fasilitas']['Proyektor'])->toBe('Menunggu');
+    expect($ruangan['Toilet Sayap Barat']['status'])->toBe('Normal');
+});
+
+test('the campus map and report form include previously reported locations', function () {
+    $pelapor = User::factory()->create();
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+    $laporan->update(['gedung' => 'Gedung Lama', 'ruangan' => 'Ruang 101']);
+
+    $this->get(route('home', ['gedung' => 'Gedung Lama']))->assertOk()
+        ->assertSeeText('Denah Gedung Lama')
+        ->assertSeeText('Ruang 101')
+        ->assertSeeText('Proyektor rusak');
+
+    $response = $this->actingAs($pelapor)->get(route('laporan.create', ['gedung' => 'Gedung Lama', 'ruangan' => 'Ruang 101']));
+
+    $response->assertOk()->assertSeeText('Gedung Lama');
+    expect($response->viewData('daftarFasilitas')['Gedung Lama']['Ruang 101'])->toBe(['Proyektor']);
+});
+
 test('a campus manager can open reports from the shared navigation and report list', function () {
     Storage::fake('public');
     [$pengelola, $pengelolaLain] = User::factory()->count(2)->create(['role' => 'pengelola']);
@@ -82,6 +219,39 @@ test('a signed-in user can submit a facility report that guests can read', funct
         ->assertViewIs('pages.detail-laporan')
         ->assertSeeText($laporan->deskripsi);
     $this->get(route('laporan.show', $laporan->id + 1))->assertNotFound();
+});
+
+test('a user can submit a report for a facility outside the available choices', function () {
+    Storage::fake('public');
+    $pelapor = User::factory()->create();
+
+    $this->actingAs($pelapor)->post(route('laporan.store'), [
+        'judul' => 'Dispenser rusak',
+        'gedung' => 'Gedung Biru',
+        'ruangan' => 'Ruang Kuliah B.302',
+        'jenis_fasilitas' => 'Dispenser',
+        'deskripsi' => 'Dispenser tidak berfungsi.',
+        'foto' => fotoLaporanFasilitas(),
+    ])->assertRedirectToRoute('laporan.index');
+
+    $laporan = LaporanFasilitas::query()->sole();
+    expect($laporan->jenis_fasilitas)->toBe('Dispenser');
+    Storage::disk('public')->assertExists($laporan->foto);
+});
+
+test('a custom facility name must fit within the database column length', function () {
+    $pelapor = User::factory()->create();
+
+    $this->actingAs($pelapor)->post(route('laporan.store'), [
+        'judul' => 'Fasilitas rusak',
+        'gedung' => 'Gedung Biru',
+        'ruangan' => 'Ruang Kuliah B.302',
+        'jenis_fasilitas' => str_repeat('a', 256),
+        'deskripsi' => 'Fasilitas tidak berfungsi.',
+        'foto' => fotoLaporanFasilitas(),
+    ])->assertSessionHasErrors('jenis_fasilitas');
+
+    $this->assertDatabaseCount('laporan_fasilitas', 0);
 });
 
 test('a manager response notifies only the facility report owner', function (string $status) {

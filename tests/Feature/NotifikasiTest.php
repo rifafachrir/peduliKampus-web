@@ -3,6 +3,7 @@
 use App\Models\LaporanBarang;
 use App\Models\LaporanFasilitas;
 use App\Models\Notifikasi;
+use App\Models\ResponBarang;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -38,6 +39,83 @@ test('responding to your own report creates no notification', function () {
         'respons_barang' => 'Barang sudah ditemukan.',
     ])->assertSessionHasNoErrors();
 
+    $this->assertDatabaseCount('notifikasi', 0);
+});
+
+test('tagging participants sends one notification to each tagged user including the report owner', function () {
+    $pemilik = User::factory()->create(['name' => 'Pemilik Postingan']);
+    $peserta = User::factory()->create(['name' => 'Peserta Ditag']);
+    $pesertaLain = User::factory()->create(['name' => 'Peserta Lain']);
+    $pengirim = User::factory()->create(['name' => 'Pengirim Respons']);
+    $laporan = LaporanBarang::factory()->for($pemilik)->create();
+    ResponBarang::factory()->for($laporan)->for($peserta)->create();
+    ResponBarang::factory()->for($laporan)->for($pesertaLain)->create();
+
+    $this->actingAs($pengirim)->get(route('detailLostFound', $laporan))->assertOk()
+        ->assertSee('Tag Pemilik Postingan')->assertSee('Tag Peserta Ditag');
+
+    $this->post(route('lostFound.respons.store', $laporan), [
+        'respons_barang' => 'Barang sudah ada di pos satpam.',
+        'tag_user_ids' => [$pemilik->id, $peserta->id],
+    ])->assertRedirect(route('detailLostFound', $laporan).'#respons');
+
+    $respons = $laporan->respons()->where('user_id', $pengirim->id)->sole();
+    expect($respons->penggunaDitag()->pluck('users.id')->sort()->values()->all())->toBe([$pemilik->id, $peserta->id]);
+    expect($pemilik->notifikasi()->count())->toBe(1);
+    $pesan = $peserta->notifikasi()->wherePivot('status', false)->sole();
+    expect($pesan->judul_notifikasi)->toBe('Anda ditag di Lost & Found');
+    expect($pesertaLain->notifikasi()->exists())->toBeFalse();
+    expect($pengirim->notifikasi()->exists())->toBeFalse();
+
+    $this->get(route('detailLostFound', $laporan))->assertOk()
+        ->assertSeeText('@Pemilik Postingan')->assertSeeText('@Peserta Ditag');
+
+    $this->actingAs($peserta)->patch(route('notifikasi.baca', $pesan))
+        ->assertRedirect(route('detailLostFound', $laporan).'#respons');
+});
+
+test('the owner may tag a commenter and only newly added tags notify on edit', function () {
+    $laporan = LaporanBarang::factory()->create();
+    [$peserta, $pesertaBaru] = User::factory()->count(2)->create();
+    ResponBarang::factory()->for($laporan)->for($peserta)->create();
+    ResponBarang::factory()->for($laporan)->for($pesertaBaru)->create();
+
+    $this->actingAs($laporan->user)->post(route('lostFound.respons.store', $laporan), [
+        'respons_barang' => 'Terima kasih atas informasinya.',
+        'tag_user_ids' => [$peserta->id],
+    ])->assertSessionHasNoErrors();
+    $respons = $laporan->respons()->where('user_id', $laporan->user_id)->sole();
+
+    $this->patch(route('lostFound.respons.update', [$laporan, $respons]), [
+        'respons_barang' => 'Terima kasih, barang sudah aman.',
+        'tag_dikirim' => '1',
+        'tag_user_ids' => [$peserta->id, $pesertaBaru->id],
+    ])->assertSessionHasNoErrors();
+
+    expect($peserta->notifikasi()->count())->toBe(1);
+    expect($pesertaBaru->notifikasi()->count())->toBe(1);
+    expect($laporan->user->notifikasi()->exists())->toBeFalse();
+
+    $this->patch(route('lostFound.respons.update', [$laporan, $respons]), [
+        'respons_barang' => 'Terima kasih semuanya.',
+        'tag_dikirim' => '1',
+    ])->assertSessionHasNoErrors();
+
+    expect($respons->penggunaDitag()->count())->toBe(0);
+    expect(Notifikasi::count())->toBe(2);
+});
+
+test('tagging yourself or someone outside the conversation is rejected without creating a response', function () {
+    $laporan = LaporanBarang::factory()->create();
+    $pengirim = User::factory()->create();
+    $penggunaLain = User::factory()->create();
+
+    $this->actingAs($pengirim)->post(route('lostFound.respons.store', $laporan), [
+        'respons_barang' => 'Barang ada di pos satpam.',
+        'tag_user_ids' => [$pengirim->id, $penggunaLain->id],
+    ])->assertSessionHasErrors(['tag_user_ids.0', 'tag_user_ids.1']);
+
+    $this->assertDatabaseCount('respon_barang', 0);
     $this->assertDatabaseCount('notifikasi', 0);
 });
 
