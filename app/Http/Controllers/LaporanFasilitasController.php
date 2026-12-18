@@ -3,7 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\LaporanFasilitas;
+use App\Models\Notifikasi;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Throwable;
 
 class LaporanFasilitasController extends Controller
 {
@@ -13,17 +20,17 @@ class LaporanFasilitasController extends Controller
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
-                $q->where('judul', 'like', '%' . $request->search . '%')
-                  ->orWhere('deskripsi', 'like', '%' . $request->search . '%')
-                  ->orWhere('gedung', 'like', '%' . $request->search . '%')
-                  ->orWhere('ruangan', 'like', '%' . $request->search . '%');
+                $q->where('judul', 'like', '%'.$request->search.'%')
+                    ->orWhere('deskripsi', 'like', '%'.$request->search.'%')
+                    ->orWhere('gedung', 'like', '%'.$request->search.'%')
+                    ->orWhere('ruangan', 'like', '%'.$request->search.'%');
             });
         }
 
         if ($request->filled('gedung')) {
-        $query->where('gedung', $request->gedung);
+            $query->where('gedung', $request->gedung);
         }
-        
+
         if ($request->filled('ruangan')) {
             $query->where('ruangan', $request->ruangan);
         }
@@ -50,10 +57,10 @@ class LaporanFasilitasController extends Controller
             ->where('status', 'Selesai')
             ->where(function ($q) {
                 $q->whereMonth('selesai_pada', now()->month)
-                  ->orWhere(function ($q2) {
-                      $q2->whereNull('selesai_pada')
-                         ->whereMonth('created_at', now()->month);
-                  });
+                    ->orWhere(function ($q2) {
+                        $q2->whereNull('selesai_pada')
+                            ->whereMonth('created_at', now()->month);
+                    });
             })
             ->count();
 
@@ -65,7 +72,7 @@ class LaporanFasilitasController extends Controller
         return view('pages.buat-laporan');
     }
 
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'judul' => 'required|string|max:255',
@@ -73,30 +80,50 @@ class LaporanFasilitasController extends Controller
             'ruangan' => 'required|string',
             'jenis_fasilitas' => 'required|string',
             'deskripsi' => 'required|string',
-            'foto' => 'nullable|image|max:2048',
+            'foto' => 'required|image|max:2048',
         ]);
 
-        $validated['kode_laporan'] = 'LAP-' . date('Y') . '-' . str_pad(LaporanFasilitas::count() + 1, 3, '0', STR_PAD_LEFT);
+        $validated['kode_laporan'] = 'LAP-'.date('Y').'-'.str_pad(LaporanFasilitas::count() + 1, 3, '0', STR_PAD_LEFT);
         $validated['status'] = 'Menunggu';
-        $validated['user_id'] = auth()->id();
+        $validated['user_id'] = $request->user()->id;
 
-        if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('laporan_foto', 'public');
+        $validated['foto'] = $request->file('foto')->store('laporan_foto', 'public');
+        throw_if($validated['foto'] === false, RuntimeException::class, 'Foto laporan gagal disimpan.');
+
+        try {
+            DB::transaction(function () use ($validated, $request): void {
+                $laporan = LaporanFasilitas::create($validated);
+                $pengelolaIds = User::where('role', 'pengelola')->pluck('id');
+
+                if ($pengelolaIds->isNotEmpty()) {
+                    $notifikasi = Notifikasi::create([
+                        'judul_notifikasi' => 'Laporan fasilitas baru',
+                        'jenis_notifikasi' => Notifikasi::JENIS_LAPORAN_FASILITAS,
+                        'deskripsi_notifikasi' => "{$request->user()->name} mengirim laporan {$laporan->kode_laporan} - {$laporan->judul}.",
+                        'link' => route('pengelola.laporan.show', $laporan, absolute: false),
+                    ]);
+
+                    $notifikasi->users()->attach($pengelolaIds->all());
+                }
+            });
+        } catch (Throwable $exception) {
+            rescue(fn () => Storage::disk('public')->delete($validated['foto']));
+
+            throw $exception;
         }
-
-        LaporanFasilitas::create($validated);
 
         return redirect()->route('laporan.index')->with('success', 'Laporan berhasil dikirim.');
     }
 
-   public function show($id)
-{
-    $laporan = LaporanFasilitas::tampil()
-        ->with('tindakLanjuts')
-        ->findOrFail($id);
+    public function show($id)
+    {
+        $laporan = LaporanFasilitas::tampil()
+            ->with('tindakLanjuts')
+            ->findOrFail($id);
 
-    return view('pages.detail-laporan', compact('laporan'));
-}
+        return view('pages.detail-laporan', compact('laporan'));
+    }
+
     public function storeTindakLanjutPelapor(Request $request, LaporanFasilitas $laporan)
     {
         if (auth()->id() !== $laporan->user_id) {
@@ -109,15 +136,17 @@ class LaporanFasilitasController extends Controller
 
         $laporan->tindakLanjuts()->create([
             'user_id' => auth()->id(),
-            'status'  => $laporan->status,
+            'status' => $laporan->status,
             'catatan' => $validated['catatan'],
-            'tipe'    => 'pelapor',
+            'tipe' => 'pelapor',
         ]);
 
         return back()->with('success', 'Tindak lanjut berhasil dikirim.');
     }
 
     public function edit($id) {}
+
     public function update(Request $request, $id) {}
+
     public function destroy($id) {}
 }

@@ -4,6 +4,8 @@ use App\Models\LaporanBarang;
 use App\Models\LaporanFasilitas;
 use App\Models\Notifikasi;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('a response notifies only the report owner and opens the response section', function () {
     $laporan = LaporanBarang::factory()->create(['nama_barang' => 'Tumbler hijau']);
@@ -57,6 +59,7 @@ test('marking all as read updates only the signed-in recipient including for sha
 });
 
 test('the same notification popup renders on the facility and account navigation', function () {
+    Storage::fake('public');
     $user = User::factory()->create();
     Notifikasi::factory()->hasAttached($user)->create(['judul_notifikasi' => 'Notifikasi yang sama']);
 
@@ -68,6 +71,9 @@ test('the same notification popup renders on the facility and account navigation
         'ruangan' => 'Ruang 101',
         'jenis_fasilitas' => 'Papan tulis',
         'deskripsi' => 'Permukaannya terkelupas.',
+        'foto' => UploadedFile::fake()->createWithContent('bukti.png', base64_decode(
+            'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jW9kAAAAASUVORK5CYII='
+        )),
     ])->assertRedirectToRoute('laporan.index');
 
     $laporan = LaporanFasilitas::query()->sole();

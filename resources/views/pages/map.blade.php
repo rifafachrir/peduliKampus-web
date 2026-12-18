@@ -16,6 +16,7 @@
         }
     }
 }">
+    <img src="{{ asset('denahKampus.jpeg') }}" alt="Foto Denah Kampus" width="w-max" alt="">
     <h1 class="text-2xl font-bold tracking-tight sm:text-[32px] sm:leading-10">Peta Ruangan &amp; Gedung Kampus</h1>
     <p class="mt-2 max-w-[750px] text-stone-600">Telusuri denah ruangan per gedung dan lantai untuk melihat ketersediaan fasilitas serta status laporan keluhan yang aktif.</p>
 

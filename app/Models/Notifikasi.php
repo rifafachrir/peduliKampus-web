@@ -16,6 +16,8 @@ class Notifikasi extends Model
 
     public const JENIS_LOST_FOUND = 'Lost & Found';
 
+    public const JENIS_LAPORAN_FASILITAS = 'Laporan Fasilitas';
+
     protected $table = 'notifikasi';
 
     protected $primaryKey = 'id_notifikasi';

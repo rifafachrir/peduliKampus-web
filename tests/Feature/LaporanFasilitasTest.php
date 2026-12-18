@@ -1,15 +1,59 @@
 <?php
 
 use App\Models\LaporanFasilitas;
+use App\Models\Notifikasi;
 use App\Models\User;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 test('guests can read the facility report list and must log in to submit a report', function () {
-    $this->get(route('laporan.index'))->assertOk()->assertViewIs('pages.laporan');
+    $this->get(route('laporan.index'))->assertOk()->assertViewIs('pages.laporan')->assertDontSeeText('Kelola Laporan');
     $this->get(route('laporan.create'))->assertRedirect(route('login'));
     $this->post(route('laporan.store'))->assertRedirect(route('login'));
 });
 
+test('a campus manager can open reports from the shared navigation and report list', function () {
+    Storage::fake('public');
+    [$pengelola, $pengelolaLain] = User::factory()->count(2)->create(['role' => 'pengelola']);
+    $pelapor = User::factory()->create(['role' => 'user']);
+    $penggunaLain = User::factory()->create(['role' => 'user']);
+
+    $this->actingAs($pelapor)->post(route('laporan.store'), [
+        'judul' => 'Proyektor rusak',
+        'gedung' => 'Gedung Biru',
+        'ruangan' => 'Ruang 101',
+        'jenis_fasilitas' => 'Proyektor',
+        'deskripsi' => 'Proyektor tidak menyala.',
+        'foto' => fotoLaporanFasilitas(),
+    ])->assertRedirectToRoute('laporan.index');
+    $laporan = LaporanFasilitas::query()->sole();
+    $notifikasi = Notifikasi::query()->sole();
+
+    expect($notifikasi->jenis_notifikasi)->toBe(Notifikasi::JENIS_LAPORAN_FASILITAS);
+    expect($notifikasi->users()->wherePivot('status', false)->pluck('users.id')->sort()->values()->all())
+        ->toBe([$pengelola->id, $pengelolaLain->id]);
+    expect($pelapor->notifikasi()->exists())->toBeFalse();
+    expect($penggunaLain->notifikasi()->exists())->toBeFalse();
+
+    $this->get(route('laporan.index'))->assertOk()->assertDontSeeText('Kelola Laporan');
+
+    $this->actingAs($pengelola)->get(route('pengelola.laporan.index'))->assertOk()
+        ->assertViewIs('pengelola.laporan.index')
+        ->assertSeeText('Kelola Laporan')
+        ->assertSeeText('Proyektor rusak')
+        ->assertSeeText('Proyektor tidak menyala.')
+        ->assertSeeText('Batas 7 Hari')
+        ->assertSeeText('Laporan fasilitas baru')
+        ->assertSee('Notifikasi, 1 belum dibaca')
+        ->assertSee(route('pengelola.laporan.show', $laporan));
+
+    $this->patch(route('notifikasi.baca', $notifikasi))
+        ->assertRedirect(route('pengelola.laporan.show', $laporan));
+    expect($pengelolaLain->notifikasi()->wherePivot('status', false)->count())->toBe(1);
+});
+
 test('a signed-in user can submit a facility report that guests can read', function () {
+    Storage::fake('public');
     $this->actingAs(User::factory()->create());
 
     $this->get(route('laporan.create'))->assertOk()->assertViewIs('pages.buat-laporan');
@@ -19,6 +63,7 @@ test('a signed-in user can submit a facility report that guests can read', funct
         'ruangan' => 'Ruang 101',
         'jenis_fasilitas' => 'Lampu',
         'deskripsi' => 'Lampu mati sejak pagi.',
+        'foto' => fotoLaporanFasilitas(),
     ])->assertRedirectToRoute('laporan.index')
         ->assertSessionHas('success', 'Laporan berhasil dikirim.');
 
@@ -28,6 +73,7 @@ test('a signed-in user can submit a facility report that guests can read', funct
         'judul' => 'Lampu ruang kelas mati',
         'status' => 'Menunggu',
     ]);
+    $this->assertDatabaseCount('notifikasi', 0);
 
     auth()->logout();
 
@@ -37,3 +83,98 @@ test('a signed-in user can submit a facility report that guests can read', funct
         ->assertSeeText($laporan->deskripsi);
     $this->get(route('laporan.show', $laporan->id + 1))->assertNotFound();
 });
+
+test('a manager response notifies only the facility report owner', function (string $status) {
+    Storage::fake('public');
+    $pelapor = User::factory()->create(['role' => 'user']);
+    $pengelola = User::factory()->create(['role' => 'pengelola']);
+    $penggunaLain = User::factory()->create(['role' => 'user']);
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+    $catatan = 'Tim fasilitas telah memeriksa kondisi proyektor.';
+
+    $this->actingAs($pengelola)->put(route('pengelola.laporan.update', $laporan), [
+        'status' => $status,
+        'catatan' => $catatan,
+        'foto_bukti' => fotoLaporanFasilitas(),
+    ])->assertRedirectToRoute('pengelola.laporan.index');
+
+    expect($laporan->fresh()->status)->toBe($status);
+    expect($laporan->tindakLanjuts()->sole()->catatan)->toBe($catatan);
+    $notifikasi = $pelapor->notifikasi()->wherePivot('status', false)->sole();
+    expect($notifikasi->deskripsi_notifikasi)->toContain($catatan, $status, $laporan->judul);
+    expect($pengelola->notifikasi()->exists())->toBeFalse();
+    expect($penggunaLain->notifikasi()->exists())->toBeFalse();
+
+    $this->actingAs($pelapor)->get(route('laporan.show', $laporan))
+        ->assertOk()->assertSee('Notifikasi, 1 belum dibaca')->assertSeeText('Respons baru laporan fasilitas');
+    $this->patch(route('notifikasi.baca', $notifikasi))->assertRedirect(route('laporan.show', $laporan));
+    expect($pelapor->notifikasi()->wherePivot('status', true)->count())->toBe(1);
+})->with(['Diproses', 'Selesai', 'Ditolak']);
+
+test('unauthorized or invalid responses and invalid reports do not create notifications', function () {
+    $pelapor = User::factory()->create(['role' => 'user']);
+    $pengelola = User::factory()->create(['role' => 'pengelola']);
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+
+    $this->actingAs($pelapor)->put(route('pengelola.laporan.update', $laporan), [
+        'status' => 'Diproses',
+        'catatan' => 'Laporan akan kami proses.',
+    ])->assertForbidden();
+
+    $this->post(route('laporan.store'), [])->assertSessionHasErrors('judul');
+    $this->actingAs($pengelola)->put(route('pengelola.laporan.update', $laporan), [])
+        ->assertSessionHasErrors(['status', 'catatan']);
+
+    expect($laporan->fresh()->status)->toBe('Menunggu');
+    $this->assertDatabaseCount('tindak_lanjuts', 0);
+    $this->assertDatabaseCount('notifikasi', 0);
+});
+
+test('a legacy report without an owner can still receive a manager response', function () {
+    $pengelola = User::factory()->create(['role' => 'pengelola']);
+    $laporan = buatLaporanFasilitasUntukTes(null);
+
+    $this->actingAs($pengelola)->put(route('pengelola.laporan.update', $laporan), [
+        'status' => 'Diproses',
+        'catatan' => 'Laporan sedang ditangani.',
+    ])->assertRedirectToRoute('pengelola.laporan.index');
+
+    expect($laporan->tindakLanjuts()->count())->toBe(1);
+    $this->assertDatabaseCount('notifikasi', 0);
+});
+
+test('a closed facility report cannot send an additional response notification', function () {
+    $pelapor = User::factory()->create(['role' => 'user']);
+    $pengelola = User::factory()->create(['role' => 'pengelola']);
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+    $laporan->update(['status' => 'Selesai', 'selesai_pada' => now()]);
+
+    $this->actingAs($pengelola)->put(route('pengelola.laporan.update', $laporan), [
+        'status' => 'Diproses',
+        'catatan' => 'Laporan sedang ditangani.',
+    ])->assertSessionHas('error', 'Laporan ini sudah ditutup dan tidak bisa diubah.');
+
+    $this->assertDatabaseCount('tindak_lanjuts', 0);
+    $this->assertDatabaseCount('notifikasi', 0);
+});
+
+function fotoLaporanFasilitas(): UploadedFile
+{
+    return UploadedFile::fake()->createWithContent('bukti.png', base64_decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jW9kAAAAASUVORK5CYII='
+    ));
+}
+
+function buatLaporanFasilitasUntukTes(?User $pelapor): LaporanFasilitas
+{
+    return LaporanFasilitas::create([
+        'user_id' => $pelapor?->id,
+        'kode_laporan' => 'LAP-TEST-001',
+        'judul' => 'Proyektor rusak',
+        'gedung' => 'Gedung Biru',
+        'ruangan' => 'Ruang 101',
+        'jenis_fasilitas' => 'Proyektor',
+        'deskripsi' => 'Proyektor tidak menyala.',
+        'status' => 'Menunggu',
+    ]);
+}

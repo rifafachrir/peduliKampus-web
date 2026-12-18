@@ -5,13 +5,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $title }} | KampusCare</title>
+    <title>{{ $title }} | PeduliKampus</title>
     @vite('resources/css/app.css')
 </head>
 <body class="min-h-screen bg-white font-sans text-[#151715] antialiased">
     <main class="mx-auto w-full max-w-[980px] px-3 pb-8 pt-4 sm:px-6 sm:pb-10 sm:pt-6">
         <h1 class="mb-4 text-center text-2xl font-medium tracking-tight sm:mb-5 sm:text-5xl">
-            Welcome to KampusCare
+            Welcome to PeduliKampus
         </h1>
 
         <div class="grid overflow-hidden rounded-lg border border-[#e5e7e4] md:min-h-[512px] md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:grid-rows-[1fr_auto]">
@@ -20,7 +20,7 @@
                     <span class="grid size-8 sm:size-9 place-items-center rounded bg-white text-[#014529]">
                         <x-icon name="brand" />
                     </span>
-                    KampusCare
+                    PeduliKampus
                 </div>
 
                 <h2 class="mt-3 text-xl font-bold leading-snug sm:mt-6 sm:text-2xl lg:text-[28px]">
