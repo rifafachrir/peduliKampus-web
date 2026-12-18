@@ -11,9 +11,6 @@
         <x-field id="login-password" name="password" required label="Kata Sandi" type="password"
          icon="lock" placeholder="Masukkan kata sandi"
          autocomplete="current-password">
-             <button type="button" disabled class="text-xs font-semibold text-[#014529]">
-                Lupa kata sandi?
-            </button>
         
             <x-slot:trailing>
                 <button id="toggle-login-password"

@@ -47,10 +47,18 @@
                     'bg-[#e6efe9] text-[#1a4731]' => $active === 'lost-found',
                     'hover:text-[#1a4731]' => $active !== 'lost-found',
                 ])>Lost &amp; Found</a>
+            @if (auth()->user()?->role === 'pengelola')
+                <a href="{{ route('pengelola.laporan.index') }}" @if ($active === 'pengelola-laporan') aria-current="page" @endif
+                    @class([
+                        'rounded-md px-4 py-3 transition-colors lg:px-3 lg:py-2 xl:px-4',
+                        'bg-[#e6efe9] text-[#1a4731]' => $active === 'pengelola-laporan',
+                        'hover:text-[#1a4731]' => $active !== 'pengelola-laporan',
+                    ])>Kelola Laporan</a>
+            @endif
             @auth
                 <div class="border-t px-4 py-3 sm:hidden">
                     <p class="font-semibold text-gray-900">{{ auth()->user()->name }}</p>
-                    <p class="text-[10px] text-gray-500 leading-tight">user</p>
+                    <p class="text-[10px] text-gray-500 leading-tight">{{ auth()->user()->role === 'pengelola' ? 'Pengelola' : 'User' }}</p>
                 </div>
             @endauth
         </div>
@@ -64,7 +72,7 @@
                     <div class="flex h-8 w-8 items-center justify-center rounded-full bg-[#1a4731] text-xs font-bold text-white">{{ Str::upper(Str::initials(auth()->user()->name)) }}</div>
                     <div class="hidden pr-2 text-left sm:block">
                         <p class="text-xs font-semibold leading-tight text-gray-900">{{ auth()->user()->name }}</p>
-                        <p class="text-[10px] text-gray-500 leading-tight">User</p>
+                        <p class="text-[10px] text-gray-500 leading-tight">{{ auth()->user()->role === 'pengelola' ? 'Pengelola' : 'User' }}</p>
                     </div>
                 </div>
 
@@ -95,3 +103,4 @@
         </div>
     </nav>
 </header>
+<x-auth-success-notification />
