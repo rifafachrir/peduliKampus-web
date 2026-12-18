@@ -11,12 +11,18 @@ test('a verified Gmail account can register through Google', function () {
         'email_verified' => true,
     ]));
 
-    $this->get('/auth/google/callback?code=fake-code')->assertRedirect(route('home'));
+    $this->get('/auth/google/callback?code=fake-code')
+        ->assertRedirect(route('home'))
+        ->assertSessionHas('google_login_success', true);
 
     $user = User::query()->where('email', 'new-user@gmail.com')->sole();
     $this->assertAuthenticatedAs($user);
     expect($user->google_id)->toBe('google-new-user');
     expect($user->hasVerifiedEmail())->toBeTrue();
+
+    $this->get(route('home'))->assertOk()->assertSeeText('Login berhasil dengan Google.')
+        ->assertSee('setTimeout(() => visible = false, 5000)', false);
+    $this->get(route('home'))->assertOk()->assertDontSeeText('Login berhasil dengan Google.');
 });
 
 test('an existing password is preserved when a verified workspace account signs in', function () {
@@ -33,6 +39,7 @@ test('an existing password is preserved when a verified workspace account signs 
 
     $this->get('/auth/google/callback?code=fake-code')
         ->assertRedirect(route('home'))
+        ->assertSessionHas('google_login_success', true)
         ->assertSessionMissing('url.intended');
 
     $this->assertAuthenticatedAs($user);
@@ -93,7 +100,8 @@ test('an invalid Google OAuth state returns to login', function () {
 test('a cancelled Google OAuth request returns to login', function () {
     $this->get('/auth/google/callback?error=access_denied')
         ->assertRedirect(route('login'))
-        ->assertSessionHasErrors('google');
+        ->assertSessionHasErrors('google')
+        ->assertSessionMissing('google_login_success');
 
     $this->assertGuest();
 });

@@ -38,10 +38,13 @@ class AuthenticatedSessionController extends Controller
         if (! $user->hasVerifiedEmail()) {
             $user->sendEmailVerificationNotification();
 
+            $request->session()->put('email_login_pending', true);
+
             return redirect()->route('verification.notice')->with('status', 'verification-code-sent');
         }
 
-       
+        $request->session()->flash('email_login_success', true);
+
         if ($user->role === 'pengelola') {
             return redirect()->route('pengelola.laporan.index');
         }
@@ -110,6 +113,6 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->forget('url.intended');
 
-        return redirect()->route('home');
+        return redirect()->route('home')->with('google_login_success', true);
     }
 }

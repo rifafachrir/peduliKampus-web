@@ -20,8 +20,24 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirectToRoute('home');
+    $response->assertRedirectToRoute('home')->assertSessionHas('email_login_success', true);
     Notification::assertNothingSent();
+
+    $this->get(route('home'))->assertOk()->assertSeeText('Login berhasil.')
+        ->assertSee('setTimeout(() => visible = false, 5000)', false);
+    $this->get(route('home'))->assertOk()->assertDontSeeText('Login berhasil.');
+});
+
+test('pengelola sees the login notification on the facility dashboard', function () {
+    $user = User::factory()->create(['role' => 'pengelola']);
+
+    $this->post('/login', [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirectToRoute('pengelola.laporan.index')
+        ->assertSessionHas('email_login_success', true);
+
+    $this->get(route('pengelola.laporan.index'))->assertOk()->assertSeeText('Login berhasil.');
 });
 
 test('login sends a verification code and redirects unverified users to the verification page', function () {
@@ -34,15 +50,22 @@ test('login sends a verification code and redirects unverified users to the veri
         'email' => $user->email,
         'password' => 'password',
     ])->assertRedirectToRoute('verification.notice')
-        ->assertSessionHas('status', 'verification-code-sent');
+        ->assertSessionHas('status', 'verification-code-sent')
+        ->assertSessionMissing('email_login_success');
 
     $this->assertAuthenticatedAs($user);
     Notification::assertSentToOnce($user, EmailVerificationCode::class);
 
     $receiveCode = Notification::sent($user, EmailVerificationCode::class)->sole();
     $this->post(route('verification.verify'), ['code' => $receiveCode->code])
-        ->assertRedirectToRoute('dashboard');
+        ->assertRedirectToRoute('dashboard')
+        ->assertSessionHas('email_login_success', true)
+        ->assertSessionMissing('email_login_pending');
     expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+
+    auth()->forgetGuards();
+
+    $this->get(route('dashboard'))->assertOk()->assertSeeText('Login berhasil.');
 });
 
 test('users can not authenticate with invalid password', function () {
@@ -51,7 +74,7 @@ test('users can not authenticate with invalid password', function () {
     $this->post('/login', [
         'email' => $user->email,
         'password' => 'wrong-password',
-    ]);
+    ])->assertSessionMissing('email_login_success');
 
     $this->assertGuest();
 });
