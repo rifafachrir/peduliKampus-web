@@ -230,53 +230,6 @@
                 @endif
             @endauth
 
-            <!-- tindak lanjut pelapor -->
-            <div>
-                <div class="flex justify-between items-end mb-3">
-                    <h3 class="text-lg font-bold text-gray-900">Tindak Lanjut Pelapor</h3>
-                    <span class="text-xs font-medium text-gray-500">0 dari 2 digunakan</span>
-                </div>
-
-                @auth
-                    @if (auth()->id() === $laporan->user_id)
-                        {{-- Riwayat tindak lanjut pelapor --}}
-                        @php
-                            $tindakLanjutPelapor = $laporan->tindakLanjuts->where('tipe', 'pelapor');
-                        @endphp
-                        @foreach ($tindakLanjutPelapor as $item)
-                            <div class="bg-gray-50 border border-gray-200 rounded-md p-3 mb-2 text-sm">
-                                {{ $item->catatan }}
-                                <span class="text-xs text-gray-500 block">
-                                    {{ $item->created_at->translatedFormat('d F Y, H:i') }}
-                                </span>
-                            </div>
-                        @endforeach
-
-                        <form action="{{ route('laporan.tindak-lanjut-pelapor', $laporan->id) }}" method="POST">
-                            @csrf
-                            <div class="mb-4">
-                                <label class="block text-sm font-semibold text-gray-800 mb-2">Kirim Tanggapan Tambahan</label>
-                                <input type="text" name="catatan" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3" placeholder="Tulis konfirmasi atau kendala lanjutan jika perbaikan belum tuntas...">
-                            </div>
-
-                            <div class="flex justify-end">
-                                <button type="submit" class="bg-[#1a4731] hover:bg-[#123422] text-white px-6 py-2.5 rounded-md font-medium text-sm transition-colors shadow-sm">
-                                    Kirim Tindak Lanjut
-                                </button>
-                            </div>
-                        </form>
-                    @else
-                        <div class="bg-gray-100 text-gray-600 text-sm p-4 rounded-md">
-                            Hanya pelapor yang dapat mengirim tindak lanjut.
-                        </div>
-                    @endif
-                @else
-                    <div class="bg-gray-100 text-gray-600 text-sm p-4 rounded-md">
-                        <a href="{{ route('login') }}" class="text-[#1a4731] font-semibold">Login</a> sebagai pelapor untuk mengirim tindak lanjut.
-                    </div>
-                @endauth
-            </div>
-
         </div>
 
     </main>

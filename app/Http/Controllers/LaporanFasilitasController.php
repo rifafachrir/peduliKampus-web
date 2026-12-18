@@ -97,25 +97,6 @@ class LaporanFasilitasController extends Controller
 
     return view('pages.detail-laporan', compact('laporan'));
 }
-    public function storeTindakLanjutPelapor(Request $request, LaporanFasilitas $laporan)
-    {
-        if (auth()->id() !== $laporan->user_id) {
-            abort(403, 'Hanya pelapor yang dapat mengirim tindak lanjut.');
-        }
-
-        $validated = $request->validate([
-            'catatan' => 'required|string|max:1000',
-        ]);
-
-        $laporan->tindakLanjuts()->create([
-            'user_id' => auth()->id(),
-            'status'  => $laporan->status,
-            'catatan' => $validated['catatan'],
-            'tipe'    => 'pelapor',
-        ]);
-
-        return back()->with('success', 'Tindak lanjut berhasil dikirim.');
-    }
 
     public function edit($id) {}
     public function update(Request $request, $id) {}

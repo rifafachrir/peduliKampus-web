@@ -13,7 +13,7 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        $laporans = LaporanFasilitas::tampil()
+        $laporans = LaporanFasilitas::query()
         ->cari($request->query('q'))
         ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
         ->when($request->filled('jenis_fasilitas'), fn ($q) => $q->where('jenis_fasilitas', $request->query('jenis_fasilitas')))
