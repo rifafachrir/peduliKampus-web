@@ -17,16 +17,16 @@ class LaporanController extends Controller
 {
     public function index(Request $request)
     {
-        $laporans = LaporanFasilitas::tampil()
-            ->cari($request->query('q'))
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
-            ->when($request->filled('jenis_fasilitas'), fn ($q) => $q->where('jenis_fasilitas', $request->query('jenis_fasilitas')))
-            ->when($request->filled('ruangan'), fn ($q) => $q->where('ruangan', $request->query('ruangan')))
-            ->when($request->boolean('prioritas'), fn ($q) => $q->mendekatiBatas())
-            ->orderByRaw("CASE status WHEN 'Menunggu' THEN 1 WHEN 'Diproses' THEN 2 WHEN 'Selesai' THEN 3 ELSE 4 END")
-            ->orderBy('created_at')
-            ->paginate(10)
-            ->withQueryString();
+        $laporans = LaporanFasilitas::query()
+        ->cari($request->query('q'))
+        ->when($request->filled('status'), fn ($q) => $q->where('status', $request->query('status')))
+        ->when($request->filled('jenis_fasilitas'), fn ($q) => $q->where('jenis_fasilitas', $request->query('jenis_fasilitas')))
+        ->when($request->filled('ruangan'), fn ($q) => $q->where('ruangan', $request->query('ruangan')))
+        ->when($request->boolean('prioritas'), fn ($q) => $q->mendekatiBatas())
+        ->orderByRaw("CASE status WHEN 'Menunggu' THEN 1 WHEN 'Diproses' THEN 2 WHEN 'Selesai' THEN 3 ELSE 4 END")
+        ->orderBy('created_at')
+        ->paginate(10)
+        ->withQueryString();
 
         $ringkasan = [
             'masuk' => LaporanFasilitas::where('status', 'Menunggu')->count(),
