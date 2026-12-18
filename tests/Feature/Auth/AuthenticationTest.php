@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\EmailVerificationCode;
+use Illuminate\Support\Facades\Notification;
 
 test('login screen can be rendered', function () {
     $response = $this->get('/login');
@@ -10,6 +12,7 @@ test('login screen can be rendered', function () {
 
 test('users can authenticate using the login screen', function () {
     $user = User::factory()->create();
+    Notification::fake();
 
     $response = $this->post('/login', [
         'email' => $user->email,
@@ -17,7 +20,29 @@ test('users can authenticate using the login screen', function () {
     ]);
 
     $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $response->assertRedirectToRoute('home');
+    Notification::assertNothingSent();
+});
+
+test('login sends a verification code and redirects unverified users to the verification page', function () {
+    $user = User::factory()->unverified()->create();
+    Notification::fake();
+
+    $this->get(route('dashboard'))->assertRedirectToRoute('login');
+
+    $this->post(route('login'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirectToRoute('verification.notice')
+        ->assertSessionHas('status', 'verification-code-sent');
+
+    $this->assertAuthenticatedAs($user);
+    Notification::assertSentToOnce($user, EmailVerificationCode::class);
+
+    $receiveCode = Notification::sent($user, EmailVerificationCode::class)->sole();
+    $this->post(route('verification.verify'), ['code' => $receiveCode->code])
+        ->assertRedirectToRoute('dashboard');
+    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
 });
 
 test('users can not authenticate with invalid password', function () {

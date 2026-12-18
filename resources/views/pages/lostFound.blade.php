@@ -10,7 +10,11 @@
             <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">Forum Barang Hilang &amp; Temuan Kampus</h1>
             <p class="mt-1 text-sm text-stone-600">Laporkan barang yang hilang atau ditemukan di kampus.</p>
         </div>
-        <a href="{{ route('buatPostingan') }}" class="rounded-md bg-[#00452f] px-5 py-3 font-medium text-white hover:bg-emerald-900">Buat Postingan</a>
+        <div class="max-w-2xl flex items-center gap-2 rounded-md bg-[#00452f] px-5 py-3 hover:bg-emerald-900 font-medium text-white pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            <a href="{{ route('buatPostingan') }}" class="">Buat Postingan</a>
+        </div>
+        
     </div>
 
     @if (session('status'))

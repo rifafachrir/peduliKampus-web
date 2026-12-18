@@ -15,7 +15,7 @@
 
 <x-layout-autentication page="verify-email" title="Verifikasi Email">
     <p class="mt-1 text-sm leading-relaxed text-[#616861]">
-        Buka tautan verifikasi yang dikirim ke
+        Masukkan kode verifikasi 6 digit yang dikirim ke
         <strong>{{ auth()->user()->email }}</strong>.
     </p>
 
@@ -45,10 +45,10 @@
     </form>
 
     <div x-data class="mt-3">
-        <button type="button" aria-haspopup="dialog" aria-controls="popup-konfirmasi-logout"
+        <a href="{{ route('login') }}" aria-haspopup="dialog" aria-controls="popup-konfirmasi-logout"
             x-on:click="$refs.popupLogout.showModal()" class="text-sm font-semibold text-[#014529] underline">
             Keluar
-        </button>
+        </a>
         <x-konfirmasi-logout />
     </div>
 </x-layout-autentication>
