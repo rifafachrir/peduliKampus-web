@@ -81,6 +81,7 @@ class LaporanFasilitasController extends Controller
     public function index(Request $request)
     {
         $query = LaporanFasilitas::tampil();
+        $jenisFasilitas = ['AC', 'Proyektor', 'Wifi', 'Komputer', 'Smart TV', 'Papan Tulis', 'Sanitasi', 'Kelistrikan', 'Kursi & Meja'];
 
         if ($request->filled('search')) {
             $query->where(function ($q) use ($request) {
@@ -100,14 +101,18 @@ class LaporanFasilitasController extends Controller
         }
 
         if ($request->filled('fasilitas')) {
-            $query->where('jenis_fasilitas', $request->fasilitas);
+            if ($request->fasilitas === 'other') {
+                $query->whereNotIn('jenis_fasilitas', $jenisFasilitas);
+            } else {
+                $query->where('jenis_fasilitas', $request->fasilitas);
+            }
         }
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        $laporan = $query->latest()->paginate(10);
+        $laporan = $query->latest()->orderByDesc('id')->paginate(10)->withQueryString();
 
         $totalAktif = LaporanFasilitas::tampil()
             ->whereIn('status', ['Menunggu', 'Diproses'])
@@ -128,7 +133,7 @@ class LaporanFasilitasController extends Controller
             })
             ->count();
 
-        return view('pages.laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai'));
+        return view('pages.laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai', 'jenisFasilitas'));
     }
 
     public function create(): View
@@ -145,7 +150,7 @@ class LaporanFasilitasController extends Controller
             'judul' => 'required|string|max:255',
             'gedung' => 'required|string',
             'ruangan' => 'required|string',
-            'jenis_fasilitas' => 'required|string',
+            'jenis_fasilitas' => 'required|string|max:255',
             'deskripsi' => 'required|string',
             'foto' => 'required|image|max:2048',
         ]);

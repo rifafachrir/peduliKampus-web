@@ -22,34 +22,20 @@
     <section aria-labelledby="lokasi-kampus" class="mt-6 overflow-hidden rounded-lg border border-[#d7ddd5] bg-white">
         <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
             <div>
-                <h2 id="lokasi-kampus" class="text-lg font-bold">Lokasi Kampus</h2>
+                <h2 id="lokasi-kampus" class="text-lg font-bold">Denah Kampus</h2>
                 <p class="mt-1 text-sm text-stone-600">Jl. Pendidikan No.15, Cibiru Wetan, Kec. Cileunyi, Kabupaten Bandung, Jawa Barat 40625</p>
                 <p class="mt-1 text-sm text-stone-600">-6.9398283, 107.7255140 &middot; 6°56'23.4"S 107°43'31.9"E</p>
             </div>
-            <div class="flex flex-wrap items-center gap-3">
-                <button type="button" x-on:click="$refs.petaKampus.src = $refs.petaKampus.src" aria-controls="peta-kampus"
-                    class="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-emerald-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-emerald-900">
-                    <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <circle cx="12" cy="12" r="7"/>
-                        <circle cx="12" cy="12" r="2"/>
-                        <path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>
-                    </svg>
-                    Fokus ke Kampus
-                </button>
-                <a href="https://www.google.com/maps?q=-6.9398283%2C107.7255140&amp;t=k&amp;z=18"
-                    target="_blank" rel="noopener noreferrer" class="text-sm font-semibold text-emerald-900 underline underline-offset-4 hover:text-emerald-700">
-                    Buka peta lebih besar
-                </a>
-            </div>
+            <p class="text-sm text-stone-600">Arahkan kursor atau ketuk area denah untuk menyorot lokasi.</p>
         </div>
-        <iframe
+        <object
             id="peta-kampus"
-            x-ref="petaKampus"
-            title="Peta satelit interaktif lokasi kampus"
-            src="https://www.google.com/maps?q=-6.9398283%2C107.7255140&amp;ll=-6.9398283%2C107.7255140&amp;t=k&amp;z=18&amp;hl=id&amp;output=embed"
-            class="block h-72 w-full border-0 border-t border-[#d7ddd5] sm:h-96 lg:h-[420px]"
-            loading="lazy">
-        </iframe>
+            type="image/svg+xml"
+            data="{{ asset('denah-kampus.svg') }}"
+            aria-label="Denah kampus interaktif"
+            class="block aspect-[808/370] w-full border-t border-[#d7ddd5]">
+            <a href="{{ asset('denah-kampus.svg') }}" class="block p-4 text-sm font-semibold text-emerald-900 underline">Buka denah kampus</a>
+        </object>
     </section>
 
     @php
@@ -61,12 +47,11 @@
     @endphp
     <form action="{{ route('home') }}" method="GET" class="mb-4 mt-6 flex flex-col gap-2 text-sm sm:flex-row sm:items-center lg:mt-10">
         <label for="gedung">Gedung</label>
-        <select id="gedung" name="gedung" x-on:change="$el.form.requestSubmit()" class="min-h-[44px] w-full min-w-0 text-base sm:w-auto rounded-md border border-stone-200 bg-white px-3 py-2.5 sm:text-base">
+        <select id="gedung" name="gedung" x-on:change="$el.form.requestSubmit()" class="min-h-[44px] w-max min-w-0 text-base sm:w-auto rounded-md border border-stone-200 bg-white px-3 py-2.5 sm:text-base">
             @foreach ($daftarGedung as $namaGedung)
                 <option value="{{ $namaGedung }}" @selected($gedung === $namaGedung)>{{ $namaGedung }}</option>
             @endforeach
         </select>
-        <button type="submit" class="rounded-md border border-emerald-900 px-4 py-2.5 font-semibold text-emerald-900">Tampilkan</button>
     </form>
     <div class="grid items-start gap-6 lg:grid-cols-[2.06fr_1fr]">
         <section class="rounded-lg border border-[#d7ddd5] bg-white p-4 sm:p-6">

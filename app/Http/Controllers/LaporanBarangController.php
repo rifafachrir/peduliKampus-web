@@ -53,27 +53,21 @@ class LaporanBarangController extends Controller
 
     public function store(SimpanLaporanBarangRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'nama_barang' => 'required|string|max:255',
-            'lokasi_barang' => 'required|string',
-            'deskripsi_barang' => 'required|string',
-            'url_foto_barang' => 'required|image|max:2048'
-        ]);
-    
-        $laporanBarang = $validated->user()->laporanBarang()->make();
-        $laporanBarang = $this->simpan($validated, $laporanBarang);
+        $laporanBarang = $request->user()->laporanBarang()->make();
+        $laporanBarang = $this->simpan($request, $laporanBarang);
 
         return to_route('detailLostFound', $laporanBarang)->with('status', 'Laporan berhasil diterbitkan.');
     }
 
-    public function show(LaporanBarang $laporanBarang): View
+    public function show(Request $request, LaporanBarang $laporanBarang): View
     {
         $laporanBarang->load('user:id,name');
 
         return view('pages.detailLostFound', [
             'laporanBarang' => $laporanBarang,
-            'respons' => $laporanBarang->respons()->with('user:id,name')
+            'respons' => $laporanBarang->respons()->with(['user:id,name', 'penggunaDitag:id,name'])
                 ->latest('tanggal_respons')->orderByDesc('id_respons_barang')->paginate(15)->fragment('respons'),
+            'pesertaTag' => $request->user() ? $laporanBarang->pesertaTag($request->user()->id) : collect(),
         ]);
     }
 

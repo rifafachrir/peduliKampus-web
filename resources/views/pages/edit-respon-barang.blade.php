@@ -15,6 +15,7 @@
         <label for="respons_barang" class="block font-medium">Isi Respons</label>
         <textarea id="respons_barang" name="respons_barang" required maxlength="1000" rows="4" class="mt-2 block w-full rounded border p-3">{{ old('respons_barang', $respon->respons_barang) }}</textarea>
         <x-input-error :messages="$errors->get('respons_barang')" class="mt-1" />
+        <x-tag-respons :peserta="$pesertaTag" :tag-terpilih="$respon->penggunaDitag->modelKeys()" />
         <div class="mt-5 flex flex-wrap justify-end gap-2 border-t pt-4">
             <a href="{{ route('detailLostFound', $laporanBarang) }}#respons" class="rounded-md border px-4 py-3 font-medium text-emerald-900">Batal</a>
             <button class="rounded-md bg-[#00452f] px-4 py-3 font-medium text-white hover:bg-emerald-900">Simpan Perubahan</button>

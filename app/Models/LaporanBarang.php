@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use Database\Factories\LaporanBarangFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -48,6 +49,24 @@ class LaporanBarang extends Model
     public function respons(): HasMany
     {
         return $this->hasMany(ResponBarang::class, 'laporan_barang_id');
+    }
+
+    /** @return Collection<int, User> */
+    public function pesertaTag(int $pengirimId, ?ResponBarang $respon = null): Collection
+    {
+        return User::query()
+            ->where(function (Builder $query) use ($respon): void {
+                $query->where('id', $this->user_id)
+                    ->orWhereIn('id', $this->respons()->select('user_id'));
+
+                if ($respon !== null) {
+                    $query->orWhereIn('id', $respon->penggunaDitag()->select('users.id'));
+                }
+            })
+            ->where('id', '!=', $pengirimId)
+            ->orderBy('name')
+            ->orderBy('id')
+            ->get(['id', 'name']);
     }
 
     public function waktuBumpBerikutnya(): CarbonImmutable

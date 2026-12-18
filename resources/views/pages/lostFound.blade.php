@@ -101,7 +101,7 @@
         @endforelse
     </div>
 
-    <div class="mt-6">{{ $laporan->links() }}</div>
+    {{ $laporan->onEachSide(1)->links('components.pagination') }}
 
     @if ($laporan->contains(fn ($postingan) => auth()->user()?->can('delete', $postingan)))
         <dialog id="popup-hapus-postingan" x-ref="popupHapus" aria-labelledby="judul-hapus-postingan" aria-describedby="deskripsi-hapus-postingan"

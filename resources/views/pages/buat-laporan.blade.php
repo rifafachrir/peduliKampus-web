@@ -46,7 +46,7 @@
                 <!-- lokasi -->
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
                     <div>
-                        <label class="block text-sm font-semibold text-gray-800 mb-2">Gedung</label>
+                        <label class="block text-sm font-semibold text-gray-800 mb-2">Gedung <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span> </label>
                         <div class="relative">
                             <select id="gedung" name="gedung" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-600">
                                 <option value="" disabled selected>Pilih Gedung</option>
@@ -61,7 +61,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-semibold text-gray-800 mb-2">Ruangan</label>
+                        <label class="block text-sm font-semibold text-gray-800 mb-2">Ruangan <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span> </label>
                         <div class="relative">
                             <select id="ruangan" name="ruangan" required disabled class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-400">
                                 <option value="" disabled selected>Pilih Ruangan</option>
@@ -73,7 +73,7 @@
                     </div>
 
                     <div>
-                        <label class="block text-sm font-semibold text-gray-800 mb-2">Fasilitas</label>
+                        <label for="fasilitas" class="block text-sm font-semibold text-gray-800 mb-2">Fasilitas <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span> </label>
                         <div class="relative">
                             <select id="fasilitas" name="jenis_fasilitas" required disabled class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-400">
                                 <option value="" disabled selected>Pilih Fasilitas</option>
@@ -85,21 +85,26 @@
                     </div>
                 </div>
 
+                <div id="fasilitas-lainnya" class="mb-5" hidden>
+                    <label for="fasilitas-manual" class="block text-sm font-semibold text-gray-800 mb-2">Fasilitas <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span></label>
+                    <input type="text" id="fasilitas-manual" name="jenis_fasilitas" maxlength="255" disabled class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3" placeholder="Masukkan nama fasilitas">
+                </div>
+
                 <!-- judul -->
                 <div class="mb-5">
-                    <label class="block text-sm font-semibold text-gray-800 mb-2">Judul Keluhan</label>
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Judul Keluhan <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span></label>
                     <input type="text" name="judul" value="{{ old('judul') }}" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3" placeholder="Contoh: AC tidak dingin">
                 </div>
 
                 <!-- desc -->
                 <div class="mb-6">
-                    <label class="block text-sm font-semibold text-gray-800 mb-2">Deskripsi</label>
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Deskripsi <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span></label>
                     <textarea name="deskripsi" rows="4" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 resize-none" placeholder="Jelaskan kendala yang terjadi, kapan mulai terlihat, dan dampaknya.">{{ old('deskripsi') }}</textarea>
                 </div>
 
                 <!-- up foto -->
                 <div class="mb-8">
-                    <label class="block text-sm font-semibold text-gray-800 mb-2">Foto</label>
+                    <label class="block text-sm font-semibold text-gray-800 mb-2">Foto <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span></label>
                     <div class="border-2 border-dashed border-gray-300 rounded-lg p-4 flex items-center justify-between bg-[#f8f9fa] hover:bg-gray-100 transition-colors">
                         <div class="flex items-center gap-3">
                             <div class="bg-white p-2 rounded-md shadow-sm border border-gray-200">
@@ -139,6 +144,8 @@
         const gedungSelect = document.getElementById('gedung');
         const ruanganSelect = document.getElementById('ruangan');
         const fasilitasSelect = document.getElementById('fasilitas');
+        const fasilitasLainnya = document.getElementById('fasilitas-lainnya');
+        const fasilitasManual = document.getElementById('fasilitas-manual');
 
         function isiPilihan(select, placeholder, pilihan, terpilih = null) {
             const defaultOption = new Option(placeholder, '', true, true);
@@ -158,6 +165,32 @@
         function isiFasilitas(terpilih = null) {
             const fasilitas = daftarFasilitas[gedungSelect.value]?.[ruanganSelect.value] ?? [];
             isiPilihan(fasilitasSelect, 'Pilih Fasilitas', fasilitas, terpilih);
+
+            fasilitasManual.value = '';
+
+            if (ruanganSelect.value) {
+                const pilihanManual = new Option('Other', '__other__');
+                pilihanManual.dataset.other = 'true';
+                fasilitasSelect.add(pilihanManual);
+                fasilitasSelect.disabled = false;
+                fasilitasSelect.classList.remove('text-gray-400');
+
+                if (typeof terpilih === 'string' && terpilih && !fasilitas.includes(terpilih)) {
+                    pilihanManual.selected = true;
+                    fasilitasManual.value = terpilih;
+                }
+            }
+
+            aturFasilitasManual();
+        }
+
+        function aturFasilitasManual() {
+            const pilihOther = fasilitasSelect.selectedOptions[0]?.dataset.other === 'true';
+
+            fasilitasLainnya.hidden = !pilihOther;
+            fasilitasManual.disabled = !pilihOther;
+            fasilitasManual.required = pilihOther;
+            fasilitasSelect.name = pilihOther ? '' : 'jenis_fasilitas';
         }
 
         gedungSelect.addEventListener('change', function() {
@@ -166,6 +199,7 @@
         });
 
         ruanganSelect.addEventListener('change', () => isiFasilitas());
+        fasilitasSelect.addEventListener('change', aturFasilitasManual);
 
         isiRuangan(ruanganTerpilih);
         isiFasilitas(fasilitasTerpilih);

@@ -4,7 +4,7 @@
 @section('active', 'lost-found')
 
 @section('content')
-<main class="mx-auto max-w-[1100px] px-4 py-8 sm:px-8 sm:py-10">
+<main x-data="{}" class="mx-auto max-w-[1100px] px-4 py-8 sm:px-8 sm:py-10">
     <nav aria-label="Navigasi halaman" class="text-sm font-medium">
         <a href="{{ route('lostFound') }}" class="text-emerald-900 hover:underline">Lost &amp; Found</a> / Detail Postingan
     </nav>
@@ -16,7 +16,14 @@
     <article class="mt-4 rounded-lg border bg-white p-4 [overflow-wrap:anywhere] sm:p-8">
         <header class="border-b pb-5">
             <h1 class="my-2 text-2xl font-bold sm:text-3xl">{{ $laporanBarang->nama_barang }}</h1>
-            <p class="text-sm text-stone-600">Diposting oleh <span class="text-sm font-semibold text-[#00452A]">{{ $laporanBarang->user->name }}</span> · <time datetime="{{ $laporanBarang->tanggal_lapor_barang->toAtomString() }}">{{ $laporanBarang->tanggal_lapor_barang->format('d/m/Y H:i') }}</time></p>
+            <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-stone-600">
+                <p>Diposting oleh <span class="font-semibold text-[#00452A]">{{ $laporanBarang->user->name }}</span> · <time datetime="{{ $laporanBarang->tanggal_lapor_barang->toAtomString() }}">{{ $laporanBarang->tanggal_lapor_barang->format('d/m/Y H:i') }}</time></p>
+                {{-- @auth
+                    @if (auth()->id() !== $laporanBarang->user_id)
+                        <button type="button" x-on:click="$dispatch('tag-respons', { id: {{ $laporanBarang->user_id }} })" class="rounded px-2 py-1 font-medium text-emerald-900 hover:bg-emerald-50" aria-label="Tag {{ $laporanBarang->user->name }}">@ Tag</button>
+                    @endif
+                @endauth --}}
+            </div>
         </header>
 
         <dl class="mt-5 grid gap-4 sm:grid-cols-2">
@@ -56,9 +63,23 @@
             @forelse ($respons as $balasan)
                 <article class="rounded-md border bg-[#f2f4ef] p-4 text-sm [overflow-wrap:anywhere]">
                     <div class="flex flex-wrap items-center justify-between gap-1">
-                        <h3 class="font-semibold">{{ $balasan->user->name }}</h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="font-semibold">{{ $balasan->user->name }}</h3>
+                            {{-- @auth
+                                @if (auth()->id() !== $balasan->user_id)
+                                    <button type="button" x-on:click="$dispatch('tag-respons', { id: {{ $balasan->user_id }} })" class="rounded px-2 py-1 font-medium text-emerald-900 hover:bg-emerald-100" aria-label="Tag {{ $balasan->user->name }}">@ Tag</button>
+                                @endif
+                            @endauth --}}
+                        </div>
                         <time datetime="{{ $balasan->tanggal_respons->toDateString() }}" class="text-stone-600">{{ $balasan->tanggal_respons->format('d/m/Y') }}</time>
                     </div>
+                    {{-- @if ($balasan->penggunaDitag->isNotEmpty())
+                        <div class="mt-2 flex flex-wrap gap-1.5">
+                            @foreach ($balasan->penggunaDitag as $pengguna)
+                                <span class="rounded bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-900">{{ '@'.$pengguna->name }}</span>
+                            @endforeach
+                        </div>
+                    @endif --}}
                     <p class="mt-2 whitespace-pre-wrap">{{ $balasan->respons_barang }}</p>
                     @can('update', $balasan)
                         <div class="mt-3 flex flex-wrap items-center gap-4">
@@ -84,6 +105,7 @@
                 <label for="respons_barang" class="text-sm font-medium">Tulis Respons</label>
                 <textarea id="respons_barang" name="respons_barang" required maxlength="1000" rows="3" class="mt-1 block w-full rounded border p-3">{{ old('respons_barang') }}</textarea>
                 <x-input-error :messages="$errors->get('respons_barang')" class="mt-1" />
+                {{-- <x-tag-respons :peserta="$pesertaTag" /> --}}
                 <button class="ml-auto mt-3 block rounded-md bg-[#00452f] px-5 py-3 font-medium text-white hover:bg-emerald-900">Kirim Respons</button>
             </form>
         @else
