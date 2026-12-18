@@ -124,8 +124,7 @@ class LaporanFasilitasController extends Controller
         return view('pages.detail-laporan', compact('laporan'));
     }
 
-    return view('pages.detail-laporan', compact('laporan'));
-}
+
 
     public function edit($id) {}
 
