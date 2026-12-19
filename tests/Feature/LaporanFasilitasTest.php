@@ -12,7 +12,7 @@ test('guests can read the facility report list and must log in to submit a repor
     $this->post(route('laporan.store'))->assertRedirect(route('login'));
 });
 
-test('other location filters exclude configured names independently', function () {
+test('room filters include reported rooms across all buildings and ignore legacy building filters', function () {
     $laporan = buatLaporanFasilitasUntukTes(User::factory()->create());
     $laporan->update(['gedung' => 'Gedung Biru', 'ruangan' => 'Ruang Dosen', 'judul' => 'Lokasi bawaan']);
     $laporan->replicate()->fill([
@@ -28,13 +28,16 @@ test('other location filters exclude configured names independently', function (
     ])->save();
 
     $this->get(route('laporan.index', ['gedung' => 'other']))->assertOk()
-        ->assertSee('<option value="other" selected>Other</option>', false)
+        ->assertDontSee('name="gedung"', false)
+        ->assertSeeText(['Studio Musik', 'Studio Seni', 'Lokasi tambahan', 'Ruangan tambahan', 'Lokasi bawaan']);
+    $this->get(route('laporan.index', ['ruangan' => 'Studio Musik']))->assertOk()
+        ->assertSee('<option value="Studio Musik" selected>', false)
         ->assertSeeText('Lokasi tambahan')->assertDontSeeText('Ruangan tambahan')->assertDontSeeText('Lokasi bawaan');
     $this->get(route('laporan.index', ['ruangan' => 'other']))->assertOk()
         ->assertSee('<option value="other" selected>Other</option>', false)
         ->assertSeeText('Lokasi tambahan')->assertSeeText('Ruangan tambahan')->assertDontSeeText('Lokasi bawaan');
     $this->get(route('laporan.index', ['gedung' => 'Gedung Biru', 'ruangan' => 'other']))->assertOk()
-        ->assertDontSeeText('Lokasi tambahan')->assertSeeText('Ruangan tambahan')->assertDontSeeText('Lokasi bawaan');
+        ->assertSeeText('Lokasi tambahan')->assertSeeText('Ruangan tambahan')->assertDontSeeText('Lokasi bawaan');
 });
 
 test('the other facility filter shows reports whose facilities are outside the fixed choices', function () {
@@ -142,16 +145,18 @@ test('the campus map displays report statuses by building, room and facility', f
     $response = $this->get(route('home', ['gedung' => 'Gedung Biru']));
 
     $response->assertOk()
-        ->assertSeeText('Denah Gedung Biru')
+        ->assertDontSee('name="gedung"', false)
+        ->assertSeeText('Gedung Biru')
         ->assertSeeText('Proyektor rusak')
         ->assertSeeText('AC tidak dingin')
         ->assertSeeText('Pintu selesai diperbaiki')
         ->assertSee(route('laporan.show', $laporan))
         ->assertSee(route('laporan.create', ['gedung' => 'Gedung Biru', 'ruangan' => 'Ruang Kuliah B.302']))
         ->assertDontSeeText('Laporan lama')
-        ->assertDontSeeText('Keluhan gedung lain');
+        ->assertSeeText('Keluhan gedung lain');
 
-    $ruangan = collect($response->viewData('ruangan'))->keyBy('nama');
+    $ruangan = collect($response->viewData('ruangan'))->where('gedung', 'Gedung Biru')->keyBy('nama');
+    expect($ruangan['Ruang Kuliah B.302']['menunggu'])->toBe(1);
     expect($ruangan['Ruang Kuliah B.302']['status'])->toBe('Menunggu');
     expect($ruangan['Ruang Kuliah B.302']['fasilitas']['AC'])->toBe('Diproses');
     expect($ruangan['Ruang Kuliah B.302']['fasilitas']['Proyektor'])->toBe('Menunggu');
@@ -164,13 +169,13 @@ test('the campus map and report form include previously reported locations', fun
     $laporan->update(['gedung' => 'Gedung Lama', 'ruangan' => 'Ruang 101']);
 
     $this->get(route('home', ['gedung' => 'Gedung Lama']))->assertOk()
-        ->assertSeeText('Denah Gedung Lama')
+        ->assertSeeText('Gedung Lama')
         ->assertSeeText('Ruang 101')
         ->assertSeeText('Proyektor rusak');
 
     $response = $this->actingAs($pelapor)->get(route('laporan.create', ['gedung' => 'Gedung Lama', 'ruangan' => 'Ruang 101']));
 
-    $response->assertOk()->assertSeeText('Gedung Lama');
+    $response->assertOk()->assertSeeText(['Ruang 101 · Gedung Lama', 'Ruang Dosen · Gedung Biru']);
     expect($response->viewData('daftarFasilitas')['Gedung Lama']['Ruang 101'])->toBe(['Proyektor']);
 });
 

@@ -64,8 +64,15 @@
                     <div>
                         <label class="block text-sm font-semibold text-gray-800 mb-2">Ruangan <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span> </label>
                         <div class="relative">
-                            <select id="ruangan" name="ruangan" required disabled class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-400">
+                            <select id="ruangan" name="ruangan" required class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3 appearance-none text-gray-600">
                                 <option value="" disabled selected>Pilih Ruangan</option>
+                                @foreach ($daftarFasilitas as $namaGedung => $ruangan)
+                                    @foreach (array_keys($ruangan) as $namaRuangan)
+                                        <option value="{{ $namaRuangan }}" data-gedung="{{ $namaGedung }}"
+                                            @selected(old('gedung', request('gedung')) === (string) $namaGedung && old('ruangan', request('ruangan')) === (string) $namaRuangan)>{{ $namaRuangan }} · {{ $namaGedung }}</option>
+                                    @endforeach
+                                @endforeach
+                                <option value="__other__" data-other="true">Other</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -198,11 +205,6 @@
             aturInputManual(select, terpilih);
         }
 
-        function isiRuangan(terpilih = null) {
-            const ruangan = pilihOther(gedungSelect) ? {} : daftarFasilitas[gedungSelect.value] ?? {};
-            isiPilihan(ruanganSelect, 'Pilih Ruangan', Object.keys(ruangan), gedungSelect, terpilih);
-        }
-
         function isiFasilitas(terpilih = null) {
             const fasilitas = pilihOther(ruanganSelect) ? [] : daftarFasilitas[gedungSelect.value]?.[ruanganSelect.value] ?? [];
             isiPilihan(fasilitasSelect, 'Pilih Fasilitas', fasilitas, ruanganSelect, terpilih);
@@ -210,18 +212,27 @@
 
         gedungSelect.addEventListener('change', function() {
             aturInputManual(gedungSelect);
-            isiRuangan();
+            const gedungRuangan = ruanganSelect.selectedOptions[0]?.dataset.gedung;
+            if (gedungRuangan && gedungRuangan !== gedungSelect.value) {
+                ruanganSelect.selectedIndex = 0;
+                ruanganSelect.dispatchEvent(new Event('change'));
+            }
             isiFasilitas();
         });
 
         ruanganSelect.addEventListener('change', function() {
+            const gedung = ruanganSelect.selectedOptions[0]?.dataset.gedung;
+            if (gedung && gedung !== gedungSelect.value) {
+                gedungSelect.value = gedung;
+                gedungSelect.dispatchEvent(new Event('change'));
+            }
             aturInputManual(ruanganSelect);
             isiFasilitas();
         });
         fasilitasSelect.addEventListener('change', () => aturInputManual(fasilitasSelect));
 
         aturInputManual(gedungSelect, gedungTerpilih);
-        isiRuangan(ruanganTerpilih);
+        aturInputManual(ruanganSelect, ruanganTerpilih);
         isiFasilitas(fasilitasTerpilih);
     </script>
 </body>

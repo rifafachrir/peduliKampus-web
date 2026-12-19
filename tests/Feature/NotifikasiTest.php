@@ -8,6 +8,22 @@ use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
+test('notification polling requires authentication and returns only changed personal notifications', function () {
+    $this->getJson(route('notifikasi.index'))->assertUnauthorized();
+
+    [$user, $lain] = User::factory()->count(2)->create();
+    Notifikasi::factory()->hasAttached($lain)->create(['judul_notifikasi' => 'Pesan pribadi lain']);
+    $pesan = Notifikasi::factory()->hasAttached($user)->create(['judul_notifikasi' => 'Pesan saya']);
+
+    $response = $this->actingAs($user)->get(route('notifikasi.index'))->assertOk()
+        ->assertSeeText(['Pesan saya', '1 baru'])->assertDontSeeText('Pesan pribadi lain');
+    $headers = ['X-Versi-Notifikasi' => $response->viewData('versi')];
+    $this->get(route('notifikasi.index'), $headers)->assertNoContent();
+
+    $this->patch(route('notifikasi.baca', $pesan))->assertRedirect();
+    $this->get(route('notifikasi.index'), $headers)->assertOk()->assertSee('Notifikasi, 0 belum dibaca');
+});
+
 test('a response notifies only the report owner and opens the response section', function () {
     $laporan = LaporanBarang::factory()->create(['nama_barang' => 'Tumbler hijau']);
     $pengirim = User::factory()->create(['name' => 'Dimas Wijaya']);

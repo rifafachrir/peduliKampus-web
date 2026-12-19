@@ -1,4 +1,6 @@
 <div x-data="popupNotifikasi" x-on:resize.window="posisikan()"
+    data-url="{{ route('notifikasi.index') }}" data-versi="{{ $versi }}"
+    x-on:visibilitychange.document="aturPolling()" x-on:online.window="aturPolling()" x-on:offline.window="aturPolling()"
     x-init="if ($el.dataset.bukaOtomatis) $nextTick(() => buka())"
     @if (session('buka_notifikasi')) data-buka-otomatis="true" @endif>
     <button type="button" x-ref="tombolNotifikasi" x-on:click="buka()"

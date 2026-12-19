@@ -16,42 +16,38 @@ use Throwable;
 
 class LaporanFasilitasController extends Controller
 {
-    public function map(Request $request): View
+    public function map(): View
     {
         $laporan = LaporanFasilitas::tampil()->latest()->orderByDesc('id')->get([
             'id', 'kode_laporan', 'judul', 'gedung', 'ruangan', 'jenis_fasilitas', 'status', 'selesai_pada',
         ]);
         $daftarFasilitas = $this->daftarFasilitas($laporan);
-        $daftarGedung = array_map('strval', array_keys($daftarFasilitas));
-        $gedung = $request->query('gedung');
-
-        if (! in_array($gedung, $daftarGedung, true)) {
-            $gedung = $daftarGedung[0];
-        }
-
-        $laporanPerRuangan = $laporan->whereStrict('gedung', $gedung)->groupBy('ruangan');
+        $laporanPerRuangan = $laporan->groupBy(['gedung', 'ruangan']);
         $ruangan = [];
 
-        foreach ($daftarFasilitas[$gedung] as $namaRuangan => $daftarJenisFasilitas) {
-            $laporanRuangan = $laporanPerRuangan->get($namaRuangan, collect());
-            $fasilitas = [];
+        foreach ($daftarFasilitas as $gedung => $daftarRuangan) {
+            foreach ($daftarRuangan as $namaRuangan => $daftarJenisFasilitas) {
+                $laporanRuangan = $laporanPerRuangan[$gedung][$namaRuangan] ?? collect();
+                $fasilitas = [];
 
-            foreach ($daftarJenisFasilitas as $jenisFasilitas) {
-                $laporanFasilitas = $laporanRuangan->whereStrict('jenis_fasilitas', $jenisFasilitas);
-                $fasilitas[$jenisFasilitas] = $this->statusFasilitas($laporanFasilitas);
+                foreach ($daftarJenisFasilitas as $jenisFasilitas) {
+                    $laporanFasilitas = $laporanRuangan->whereStrict('jenis_fasilitas', $jenisFasilitas);
+                    $fasilitas[$jenisFasilitas] = $this->statusFasilitas($laporanFasilitas);
+                }
+
+                $ruangan[] = [
+                    'gedung' => $gedung,
+                    'nama' => $namaRuangan,
+                    'status' => $this->statusFasilitas($laporanRuangan),
+                    'menunggu' => $laporanRuangan->where('status', 'Menunggu')->count(),
+                    'diproses' => $laporanRuangan->where('status', 'Diproses')->count(),
+                    'fasilitas' => $fasilitas,
+                    'laporan' => $laporanRuangan,
+                ];
             }
-
-            $ruangan[] = [
-                'nama' => $namaRuangan,
-                'status' => $this->statusFasilitas($laporanRuangan),
-                'menunggu' => $laporanRuangan->where('status', 'Menunggu')->count(),
-                'diproses' => $laporanRuangan->where('status', 'Diproses')->count(),
-                'fasilitas' => $fasilitas,
-                'laporan' => $laporanRuangan,
-            ];
         }
 
-        return view('pages.map', compact('daftarGedung', 'gedung', 'ruangan'));
+        return view('pages.map', compact('ruangan'));
     }
 
     private function daftarFasilitas(Collection $laporan): array
@@ -92,16 +88,14 @@ class LaporanFasilitasController extends Controller
             });
         }
 
-        $fasilitas = config('fasilitas');
-        $daftarGedung = array_keys($fasilitas);
-        $daftarRuangan = array_keys(array_replace([], ...array_values($fasilitas)));
+        $ruanganBawaan = array_keys(array_replace([], ...array_values(config('fasilitas'))));
+        $daftarRuangan = LaporanFasilitas::tampil()->distinct()->pluck('ruangan')
+            ->merge($ruanganBawaan)->uniqueStrict()->sort(SORT_NATURAL | SORT_FLAG_CASE)->values();
 
-        foreach (['gedung' => $daftarGedung, 'ruangan' => $daftarRuangan] as $kolom => $pilihan) {
-            if ($request->input($kolom) === 'other') {
-                $query->whereNotIn($kolom, $pilihan);
-            } elseif ($request->filled($kolom)) {
-                $query->where($kolom, $request->input($kolom));
-            }
+        if ($request->input('ruangan') === 'other') {
+            $query->whereNotIn('ruangan', $ruanganBawaan);
+        } elseif ($request->filled('ruangan')) {
+            $query->where('ruangan', $request->input('ruangan'));
         }
 
         if ($request->filled('fasilitas')) {
@@ -116,7 +110,7 @@ class LaporanFasilitasController extends Controller
             $query->where('status', $request->status);
         }
 
-        $laporan = $query->latest()->orderByDesc('id')->paginate(10)->withQueryString();
+        $laporan = $query->latest()->orderByDesc('id')->paginate(10)->appends($request->except('gedung'));
 
         $totalAktif = LaporanFasilitas::tampil()
             ->whereIn('status', ['Menunggu', 'Diproses'])
@@ -137,7 +131,7 @@ class LaporanFasilitasController extends Controller
             })
             ->count();
 
-        return view('pages.laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai', 'jenisFasilitas', 'daftarGedung', 'daftarRuangan'));
+        return view('pages.laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai', 'jenisFasilitas', 'daftarRuangan'));
     }
 
     public function create(): View
@@ -199,8 +193,6 @@ class LaporanFasilitasController extends Controller
 
         return view('pages.detail-laporan', compact('laporan'));
     }
-
-
 
     public function edit($id) {}
 

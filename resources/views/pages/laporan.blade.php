@@ -72,19 +72,7 @@
                     </button>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-4">
-                    <!-- by gedung -->
-                    <div class="w-full">
-                        <label class="block text-xs font-semibold text-gray-700 mb-1.5">Gedung</label>
-                        <select name="gedung" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-2.5 appearance-none">
-                            <option value="">Semua Gedung</option>
-                            @foreach ($daftarGedung as $namaGedung)
-                                <option value="{{ $namaGedung }}" @selected(request('gedung') === $namaGedung)>{{ $namaGedung }}</option>
-                            @endforeach
-                            <option value="other" @selected(request('gedung') === 'other')>Other</option>
-                        </select>
-                    </div>
-
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
                     <!-- by ruangan -->
                     <div class="w-full">
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">Ruangan</label>

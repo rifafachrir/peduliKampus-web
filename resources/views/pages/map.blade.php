@@ -17,7 +17,7 @@
     }
 }">
     <h1 class="text-2xl font-bold tracking-tight sm:text-[32px] sm:leading-10">Peta Ruangan &amp; Gedung Kampus</h1>
-    <p class="mt-2 max-w-[750px] text-stone-600">Telusuri ruangan per gedung untuk melihat fasilitas serta status laporan keluhan yang aktif.</p>
+    <p class="mt-2 max-w-[750px] text-stone-600">Telusuri semua ruangan kampus untuk melihat fasilitas serta status laporan keluhan yang aktif.</p>
 
     <section aria-labelledby="lokasi-kampus" class="mt-6 overflow-hidden rounded-lg border border-[#d7ddd5] bg-white">
         <div class="flex flex-wrap items-center justify-between gap-4 p-4 sm:p-6">
@@ -45,22 +45,14 @@
             'Menunggu' => ['label' => 'Keluhan Baru', 'dot' => 'bg-red-700', 'badge' => 'bg-red-100 text-red-700', 'text' => 'text-red-700'],
         ];
     @endphp
-    <form action="{{ route('home') }}" method="GET" class="mb-4 mt-6 flex flex-col gap-2 text-sm sm:flex-row sm:items-center lg:mt-10">
-        <label for="gedung">Gedung</label>
-        <select id="gedung" name="gedung" x-on:change="$el.form.requestSubmit()" class="min-h-[44px] w-max min-w-0 text-base sm:w-auto rounded-md border border-stone-200 bg-white px-3 py-2.5 sm:text-base">
-            @foreach ($daftarGedung as $namaGedung)
-                <option value="{{ $namaGedung }}" @selected($gedung === $namaGedung)>{{ $namaGedung }}</option>
-            @endforeach
-        </select>
-    </form>
-    <div class="grid items-start gap-6 lg:grid-cols-[2.06fr_1fr]">
+    <div class="mt-6 grid items-start gap-6 lg:grid-cols-[2.06fr_1fr]">
         <section class="rounded-lg border border-[#d7ddd5] bg-white p-4 sm:p-6 lg:flex lg:h-0 lg:min-h-full lg:flex-col">
             <div class="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b pb-4">
                 <h2 class="flex items-center gap-2 text-lg font-bold xl:text-xl">
                     <svg class="h-5 w-5 shrink-0 text-emerald-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/>
                     </svg>
-                    Denah {{ $gedung }}
+                    Daftar Ruangan
                 </h2>
                 <ul class="flex flex-wrap gap-x-3 gap-y-2 text-xs sm:text-sm text-stone-600">
                     <li><span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-800"></span> Tidak Ada Keluhan Aktif</li>
@@ -77,7 +69,7 @@
                             {{ $item['nama'] }}
                             <span class="relative h-2.5 w-2.5 shrink-0 rounded-full {{ $style['dot'] }}"><span class="sr-only">{{ $style['label'] }}</span></span>
                         </span>
-                        <span class="my-2 block text-stone-600">{{ count($item['fasilitas']) }} fasilitas</span>
+                        <span class="my-2 block text-stone-600">{{ $item['gedung'] }} &middot; {{ count($item['fasilitas']) }} fasilitas</span>
                         <span class="font-medium {{ $style['text'] }}">
                             @if ($item['menunggu'] || $item['diproses'])
                                 @if ($item['menunggu'])
@@ -103,7 +95,7 @@
                 <div x-show="room === {{ $loop->index }}" @unless($loop->first) x-cloak @endunless>
                     <div class="flex flex-wrap items-start justify-between gap-2 border-b pb-5">
                         <div>
-                            <p class="font-mono text-sm font-semibold uppercase tracking-wide text-emerald-900">{{ $gedung }}</p>
+                            <p class="font-mono text-sm font-semibold uppercase tracking-wide text-emerald-900">{{ $item['gedung'] }}</p>
                             <h2 class="my-1 text-xl font-bold">{{ $item['nama'] }}</h2>
                         </div>
                         <span class="rounded px-2 py-1 text-sm font-semibold {{ $style['badge'] }}">{{ $style['label'] }}</span>
@@ -131,7 +123,7 @@
                             @endforelse
                         </ul>
                     </div>
-                    <a href="{{ route('laporan.create', ['gedung' => $gedung, 'ruangan' => $item['nama']]) }}" class="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-[#00452f] px-2 py-3 text-sm font-medium text-white sm:text-base">
+                    <a href="{{ route('laporan.create', ['gedung' => $item['gedung'], 'ruangan' => $item['nama']]) }}" class="mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-[#00452f] px-2 py-3 text-sm font-medium text-white sm:text-base">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true">
                             <path d="M12 3 2 21h20L12 3Zm0 6v5m0 2v2"/>
                         </svg>

@@ -6,6 +6,63 @@ import './autocomplete';
 window.Alpine = Alpine;
 
 Alpine.data('popupNotifikasi', () => ({
+    timer: null,
+    memuat: false,
+    terakhirDiperiksa: Date.now(),
+
+    init() {
+        this.aturPolling();
+    },
+
+    destroy() {
+        clearTimeout(this.timer);
+    },
+
+    aturPolling() {
+        clearTimeout(this.timer);
+        if (document.hidden || !navigator.onLine || this.memuat || !this.$root.isConnected) {
+            return;
+        }
+
+        const jeda = Math.max(0, 60_000 - (Date.now() - this.terakhirDiperiksa));
+        this.timer = setTimeout(() => this.perbarui(), jeda);
+    },
+
+    async perbarui() {
+        const root = this.$root;
+        this.memuat = true;
+        this.terakhirDiperiksa = Date.now();
+        try {
+            const response = await fetch(root.dataset.url, {
+                headers: {
+                    Accept: 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-Versi-Notifikasi': root.dataset.versi,
+                },
+            });
+            if (response.status === 401) {
+                return;
+            }
+            if (response.status === 200 && !response.redirected) {
+                const template = document.createElement('template');
+                template.innerHTML = await response.text();
+                const baru = template.content.firstElementChild;
+                if (baru?.dataset.versi && root.isConnected) {
+                    const tombol = baru.querySelector('button');
+                    this.$refs.tombolNotifikasi.setAttribute('aria-label', tombol.getAttribute('aria-label'));
+                    this.$refs.tombolNotifikasi.replaceChildren(...tombol.childNodes);
+                    this.$refs.popupNotifikasi.replaceChildren(...baru.querySelector('dialog').childNodes);
+                    root.dataset.versi = baru.dataset.versi;
+                    this.$nextTick(() => this.posisikan());
+                }
+            }
+        } catch (error) {
+            console.warn('Gagal memperbarui notifikasi', error);
+        }
+        this.memuat = false;
+        this.aturPolling();
+    },
+
     buka() {
         this.$refs.popupNotifikasi.showModal();
         this.posisikan();
