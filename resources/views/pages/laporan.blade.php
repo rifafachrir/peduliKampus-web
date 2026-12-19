@@ -78,9 +78,10 @@
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">Gedung</label>
                         <select name="gedung" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-2.5 appearance-none">
                             <option value="">Semua Gedung</option>
-                            <option value="Gedung Biru" {{ request('gedung') == 'Gedung Biru' ? 'selected' : '' }}>Gedung Biru</option>
-                            <option value="Gedung Baru" {{ request('gedung') == 'Gedung Baru' ? 'selected' : '' }}>Gedung Baru</option>
-                            <option value="Gedung Abu" {{ request('gedung') == 'Gedung Abu' ? 'selected' : '' }}>Gedung Abu</option>
+                            @foreach ($daftarGedung as $namaGedung)
+                                <option value="{{ $namaGedung }}" @selected(request('gedung') === $namaGedung)>{{ $namaGedung }}</option>
+                            @endforeach
+                            <option value="other" @selected(request('gedung') === 'other')>Other</option>
                         </select>
                     </div>
 
@@ -89,9 +90,10 @@
                         <label class="block text-xs font-semibold text-gray-700 mb-1.5">Ruangan</label>
                         <select name="ruangan" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-2.5 appearance-none">
                             <option value="">Semua Ruangan</option>
-                            @foreach (['Ruang Kuliah B.302','Ruang Dosen','Toilet Sayap Barat','Lab. Bahasa','Perpustakaan','Lobi Utama','Lab. Embedded','Lab. RPL','Lab. iMac'] as $r)
-                                <option value="{{ $r }}" {{ request('ruangan') == $r ? 'selected' : '' }}>{{ $r }}</option>
+                            @foreach ($daftarRuangan as $namaRuangan)
+                                <option value="{{ $namaRuangan }}" @selected(request('ruangan') === $namaRuangan)>{{ $namaRuangan }}</option>
                             @endforeach
+                            <option value="other" @selected(request('ruangan') === 'other')>Other</option>
                         </select>
                     </div>
 

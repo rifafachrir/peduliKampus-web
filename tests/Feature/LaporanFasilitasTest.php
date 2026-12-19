@@ -12,6 +12,31 @@ test('guests can read the facility report list and must log in to submit a repor
     $this->post(route('laporan.store'))->assertRedirect(route('login'));
 });
 
+test('other location filters exclude configured names independently', function () {
+    $laporan = buatLaporanFasilitasUntukTes(User::factory()->create());
+    $laporan->update(['gedung' => 'Gedung Biru', 'ruangan' => 'Ruang Dosen', 'judul' => 'Lokasi bawaan']);
+    $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-002',
+        'judul' => 'Lokasi tambahan',
+        'gedung' => 'Gedung Timur',
+        'ruangan' => 'Studio Musik',
+    ])->save();
+    $laporan->replicate()->fill([
+        'kode_laporan' => 'LAP-TEST-003',
+        'judul' => 'Ruangan tambahan',
+        'ruangan' => 'Studio Seni',
+    ])->save();
+
+    $this->get(route('laporan.index', ['gedung' => 'other']))->assertOk()
+        ->assertSee('<option value="other" selected>Other</option>', false)
+        ->assertSeeText('Lokasi tambahan')->assertDontSeeText('Ruangan tambahan')->assertDontSeeText('Lokasi bawaan');
+    $this->get(route('laporan.index', ['ruangan' => 'other']))->assertOk()
+        ->assertSee('<option value="other" selected>Other</option>', false)
+        ->assertSeeText('Lokasi tambahan')->assertSeeText('Ruangan tambahan')->assertDontSeeText('Lokasi bawaan');
+    $this->get(route('laporan.index', ['gedung' => 'Gedung Biru', 'ruangan' => 'other']))->assertOk()
+        ->assertDontSeeText('Lokasi tambahan')->assertSeeText('Ruangan tambahan')->assertDontSeeText('Lokasi bawaan');
+});
+
 test('the other facility filter shows reports whose facilities are outside the fixed choices', function () {
     $this->freezeTime();
     $pelapor = User::factory()->create();
@@ -280,6 +305,18 @@ test('a manager response notifies only the facility report owner', function (str
     $this->patch(route('notifikasi.baca', $notifikasi))->assertRedirect(route('laporan.show', $laporan));
     expect($pelapor->notifikasi()->wherePivot('status', true)->count())->toBe(1);
 })->with(['Diproses', 'Selesai', 'Ditolak']);
+
+test('regular users see the access denied page for manager reports', function () {
+    $pelapor = User::factory()->create(['role' => 'user']);
+    $laporan = buatLaporanFasilitasUntukTes($pelapor);
+
+    $this->actingAs($pelapor)->get(route('pengelola.laporan.index'))
+        ->assertForbidden()
+        ->assertSeeText('Akses ditolak')
+        ->assertSeeText('Kembali ke Peta Kampus');
+
+    $this->get(route('pengelola.laporan.show', $laporan))->assertForbidden();
+});
 
 test('unauthorized or invalid responses and invalid reports do not create notifications', function () {
     $pelapor = User::factory()->create(['role' => 'user']);

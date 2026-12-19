@@ -11,7 +11,19 @@ test('email verification screen can be rendered', function () {
 
     $response = $this->actingAs($user)->get('/verify-email');
 
-    $response->assertStatus(200);
+    $response->assertOk()
+        ->assertSeeText('Yakin ingin keluar?')
+        ->assertSee('action="'.route('logout').'"', false);
+});
+
+test('unverified users can log out without entering a verification code', function () {
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)->from(route('verification.notice'))->post(route('logout'))
+        ->assertRedirectToRoute('home');
+
+    $this->assertGuest();
+    $this->get(route('verification.notice'))->assertRedirectToRoute('login');
 });
 
 test('email can be verified', function () {

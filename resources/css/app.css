@@ -2,6 +2,30 @@
 @tailwind components;
 @tailwind utilities;
 
+select.pilihan-asli {
+    display: none;
+}
+
+.pilihan-autocomplete {
+    @apply relative;
+}
+
+.pilihan-autocomplete ul {
+    @apply absolute z-50 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-gray-200 bg-white py-1 text-sm text-gray-900 shadow-lg;
+}
+
+.pilihan-autocomplete li {
+    @apply px-3 py-2;
+}
+
+.pilihan-autocomplete [role="option"] {
+    @apply cursor-pointer hover:bg-gray-100;
+}
+
+.pilihan-autocomplete [aria-selected="true"] {
+    @apply bg-emerald-50 font-semibold text-emerald-900;
+}
+
 html:has(#popup-notifikasi[open]) {
     overflow: hidden;
     scrollbar-gutter: stable;
