@@ -6,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ $title }} | PeduliKampus</title>
-    @vite('resources/css/app.css')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-white font-sans text-[#151715] antialiased">
     <main class="mx-auto w-full max-w-[980px] px-3 pb-8 pt-4 sm:px-6 sm:pb-10 sm:pt-6">

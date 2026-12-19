@@ -53,6 +53,7 @@
                                 @foreach (array_keys($daftarFasilitas) as $namaGedung)
                                     <option value="{{ $namaGedung }}" @selected(old('gedung', request('gedung')) === (string) $namaGedung)>{{ $namaGedung }}</option>
                                 @endforeach
+                                <option value="__other__" data-other="true">Other</option>
                             </select>
                             <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-500">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
@@ -83,6 +84,16 @@
                             </div>
                         </div>
                     </div>
+                </div>
+
+                <div id="gedung-lainnya" class="mb-5" hidden>
+                    <label for="gedung-manual" class="block text-sm font-semibold text-gray-800 mb-2">nama Bangunan <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span></label>
+                    <input type="text" id="gedung-manual" name="gedung" maxlength="255" disabled class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3" placeholder="Masukkan nama Bangunan">
+                </div>
+
+                <div id="ruangan-lainnya" class="mb-5" hidden>
+                    <label for="ruangan-manual" class="block text-sm font-semibold text-gray-800 mb-2">nama Ruangan <span @class(['text-[#1a4731]', 'font-bold' => true])>*</span></label>
+                    <input type="text" id="ruangan-manual" name="ruangan" maxlength="255" disabled class="bg-white border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-[#1a4731] focus:border-[#1a4731] block w-full p-3" placeholder="Masukkan nama Ruangan">
                 </div>
 
                 <div id="fasilitas-lainnya" class="mb-5" hidden>
@@ -144,63 +155,72 @@
         const gedungSelect = document.getElementById('gedung');
         const ruanganSelect = document.getElementById('ruangan');
         const fasilitasSelect = document.getElementById('fasilitas');
-        const fasilitasLainnya = document.getElementById('fasilitas-lainnya');
-        const fasilitasManual = document.getElementById('fasilitas-manual');
+        const gedungTerpilih = {{ Js::from(old('gedung', request('gedung'))) }};
 
-        function isiPilihan(select, placeholder, pilihan, terpilih = null) {
+        function pilihOther(select) {
+            return select.selectedOptions[0]?.dataset.other === 'true';
+        }
+
+        function aturInputManual(select, terpilih = null) {
+            const input = document.getElementById(select.id + '-manual');
+            const lainnya = document.getElementById(select.id + '-lainnya');
+
+            if (typeof terpilih === 'string' && terpilih && !select.value && !select.disabled) {
+                select.querySelector('[data-other]').selected = true;
+                input.value = terpilih;
+            }
+
+            const manual = pilihOther(select);
+            lainnya.hidden = !manual;
+            input.disabled = !manual;
+            input.required = manual;
+            select.name = manual ? '' : input.name;
+        }
+
+        function isiPilihan(select, placeholder, pilihan, induk, terpilih) {
             const defaultOption = new Option(placeholder, '', true, true);
             defaultOption.disabled = true;
             select.replaceChildren(defaultOption);
-
-            pilihan.forEach(nilai => select.add(new Option(nilai, nilai, false, nilai === terpilih)));
-            select.disabled = pilihan.length === 0;
+            select.disabled = !induk.value;
             select.classList.toggle('text-gray-400', select.disabled);
-        }
+            document.getElementById(select.id + '-manual').value = '';
 
-        function isiRuangan(terpilih = null) {
-            const ruangan = daftarFasilitas[gedungSelect.value] ?? {};
-            isiPilihan(ruanganSelect, 'Pilih Ruangan', Object.keys(ruangan), terpilih);
-        }
-
-        function isiFasilitas(terpilih = null) {
-            const fasilitas = daftarFasilitas[gedungSelect.value]?.[ruanganSelect.value] ?? [];
-            isiPilihan(fasilitasSelect, 'Pilih Fasilitas', fasilitas, terpilih);
-
-            fasilitasManual.value = '';
-
-            if (ruanganSelect.value) {
+            if (induk.value) {
+                pilihan.forEach(nilai => select.add(new Option(nilai, nilai, false, nilai === terpilih)));
                 const pilihanManual = new Option('Other', '__other__');
                 pilihanManual.dataset.other = 'true';
-                fasilitasSelect.add(pilihanManual);
-                fasilitasSelect.disabled = false;
-                fasilitasSelect.classList.remove('text-gray-400');
-
-                if (typeof terpilih === 'string' && terpilih && !fasilitas.includes(terpilih)) {
+                select.add(pilihanManual);
+                if (pilihan.length === 0 && !terpilih) {
                     pilihanManual.selected = true;
-                    fasilitasManual.value = terpilih;
                 }
             }
 
-            aturFasilitasManual();
+            aturInputManual(select, terpilih);
         }
 
-        function aturFasilitasManual() {
-            const pilihOther = fasilitasSelect.selectedOptions[0]?.dataset.other === 'true';
+        function isiRuangan(terpilih = null) {
+            const ruangan = pilihOther(gedungSelect) ? {} : daftarFasilitas[gedungSelect.value] ?? {};
+            isiPilihan(ruanganSelect, 'Pilih Ruangan', Object.keys(ruangan), gedungSelect, terpilih);
+        }
 
-            fasilitasLainnya.hidden = !pilihOther;
-            fasilitasManual.disabled = !pilihOther;
-            fasilitasManual.required = pilihOther;
-            fasilitasSelect.name = pilihOther ? '' : 'jenis_fasilitas';
+        function isiFasilitas(terpilih = null) {
+            const fasilitas = pilihOther(ruanganSelect) ? [] : daftarFasilitas[gedungSelect.value]?.[ruanganSelect.value] ?? [];
+            isiPilihan(fasilitasSelect, 'Pilih Fasilitas', fasilitas, ruanganSelect, terpilih);
         }
 
         gedungSelect.addEventListener('change', function() {
+            aturInputManual(gedungSelect);
             isiRuangan();
             isiFasilitas();
         });
 
-        ruanganSelect.addEventListener('change', () => isiFasilitas());
-        fasilitasSelect.addEventListener('change', aturFasilitasManual);
+        ruanganSelect.addEventListener('change', function() {
+            aturInputManual(ruanganSelect);
+            isiFasilitas();
+        });
+        fasilitasSelect.addEventListener('change', () => aturInputManual(fasilitasSelect));
 
+        aturInputManual(gedungSelect, gedungTerpilih);
         isiRuangan(ruanganTerpilih);
         isiFasilitas(fasilitasTerpilih);
     </script>

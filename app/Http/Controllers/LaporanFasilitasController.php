@@ -92,12 +92,16 @@ class LaporanFasilitasController extends Controller
             });
         }
 
-        if ($request->filled('gedung')) {
-            $query->where('gedung', $request->gedung);
-        }
+        $fasilitas = config('fasilitas');
+        $daftarGedung = array_keys($fasilitas);
+        $daftarRuangan = array_keys(array_replace([], ...array_values($fasilitas)));
 
-        if ($request->filled('ruangan')) {
-            $query->where('ruangan', $request->ruangan);
+        foreach (['gedung' => $daftarGedung, 'ruangan' => $daftarRuangan] as $kolom => $pilihan) {
+            if ($request->input($kolom) === 'other') {
+                $query->whereNotIn($kolom, $pilihan);
+            } elseif ($request->filled($kolom)) {
+                $query->where($kolom, $request->input($kolom));
+            }
         }
 
         if ($request->filled('fasilitas')) {
@@ -133,7 +137,7 @@ class LaporanFasilitasController extends Controller
             })
             ->count();
 
-        return view('pages.laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai', 'jenisFasilitas'));
+        return view('pages.laporan', compact('laporan', 'totalAktif', 'totalDiproses', 'totalSelesai', 'jenisFasilitas', 'daftarGedung', 'daftarRuangan'));
     }
 
     public function create(): View

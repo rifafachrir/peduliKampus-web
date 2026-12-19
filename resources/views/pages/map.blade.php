@@ -54,8 +54,8 @@
         </select>
     </form>
     <div class="grid items-start gap-6 lg:grid-cols-[2.06fr_1fr]">
-        <section class="rounded-lg border border-[#d7ddd5] bg-white p-4 sm:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+        <section class="rounded-lg border border-[#d7ddd5] bg-white p-4 sm:p-6 lg:flex lg:h-0 lg:min-h-full lg:flex-col">
+            <div class="flex shrink-0 flex-wrap items-center justify-between gap-4 border-b pb-4">
                 <h2 class="flex items-center gap-2 text-lg font-bold xl:text-xl">
                     <svg class="h-5 w-5 shrink-0 text-emerald-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2ZM9 3v16m6-14v16"/>
@@ -68,14 +68,14 @@
                     <li><span class="inline-block h-2.5 w-2.5 rounded-full bg-red-700"></span> Ada Keluhan Baru</li>
                 </ul>
             </div>
-            <div class="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:mt-6 sm:gap-4 rounded-md border bg-[#f2f4ef] p-2 sm:grid-cols-3 sm:p-5">
+            <div class="mt-4 grid max-h-[calc(5*var(--tinggi-kartu)+3rem+2px)] auto-rows-[var(--tinggi-kartu)] grid-cols-1 gap-2 overflow-y-auto overscroll-contain rounded-md border bg-[#f2f4ef] p-2 [--tinggi-kartu:10rem] min-[360px]:grid-cols-2 sm:mt-6 sm:max-h-[calc(5*var(--tinggi-kartu)+6.5rem+2px)] sm:grid-cols-3 sm:gap-4 sm:p-5 sm:[--tinggi-kartu:11rem] lg:min-h-0 lg:flex-1">
                 @foreach ($ruangan as $item)
                     @php($style = $statusStyles[$item['status']])
                     <button type="button" x-on:click="selectRoom({{ $loop->index }})" x-bind:aria-pressed="room === {{ $loop->index }}"
                         aria-controls="detail" class="rounded-md border bg-white p-2.5 text-left text-sm sm:p-4 aria-pressed:bg-emerald-50 transition hover:border-emerald-700 focus-visible:outline-emerald-800 aria-pressed:border-emerald-900 aria-pressed:ring-1 aria-pressed:ring-emerald-900">
-                        <span class="flex items-center justify-between gap-2 font-semibold">
+                        <span class="flex items-center justify-between gap-2 break-words font-semibold [overflow-wrap:anywhere]">
                             {{ $item['nama'] }}
-                            <span class="h-2.5 w-2.5 shrink-0 rounded-full {{ $style['dot'] }}"><span class="sr-only">{{ $style['label'] }}</span></span>
+                            <span class="relative h-2.5 w-2.5 shrink-0 rounded-full {{ $style['dot'] }}"><span class="sr-only">{{ $style['label'] }}</span></span>
                         </span>
                         <span class="my-2 block text-stone-600">{{ count($item['fasilitas']) }} fasilitas</span>
                         <span class="font-medium {{ $style['text'] }}">
@@ -119,7 +119,7 @@
                     </dl>
                     <div class="mt-4 rounded-md border bg-[#f2f4ef] p-4 text-sm">
                         <h3 class="mb-1 font-medium">Laporan Fasilitas Ruangan</h3>
-                        <ul class="divide-y divide-stone-200">
+                        <ul class="max-h-60 divide-y divide-stone-200 overflow-y-auto overscroll-contain break-words">
                             @forelse ($item['laporan'] as $laporan)
                                 <li class="py-3">
                                     <a href="{{ route('laporan.show', $laporan) }}" class="font-semibold text-emerald-900 underline underline-offset-2">{{ $laporan->judul }}</a>

@@ -30,6 +30,14 @@
             x-on:click="if ($event.target.closest('a')) open = false"
             class="order-4 w-full flex-col gap-2 text-sm font-medium text-gray-600 lg:order-none lg:flex lg:w-auto lg:flex-row">
             @if (auth()->user()?->role === 'pengelola')
+
+            <a href="{{ route('home') }}" @if ($active === 'peta') aria-current="page" @endif
+                @class([
+                    'rounded-md px-4 py-3 transition-colors lg:px-3 lg:py-2 xl:px-4',
+                    'bg-[#e6efe9] text-[#1a4731]' => $active === 'peta',
+                    'hover:text-[#1a4731]' => $active !== 'peta',
+                ])>Peta Kampus</a>
+                
             <a href="{{ route('pengelola.laporan.index') }}" @if ($active === 'pengelola-laporan') aria-current="page" @endif
                     @class([
                         'rounded-md px-4 py-3 transition-colors lg:px-3 lg:py-2 xl:px-4',

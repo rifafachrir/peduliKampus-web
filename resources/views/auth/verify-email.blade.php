@@ -45,12 +45,10 @@
     </form>
 
     <div x-data class="mt-3">
-        <form action="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="button" autofocus x-on:click="$refs.popupLogout.close()" aria-haspopup="dialog" aria-controls="popup-konfirmasi-logout"
+        <button type="button" aria-haspopup="dialog" aria-controls="popup-konfirmasi-logout"
             x-on:click="$refs.popupLogout.showModal()" class="text-sm font-semibold text-[#014529] underline">
-            Keluar</button>
-        </form>
+            Keluar
+        </button>
         <x-konfirmasi-logout />
     </div>
 </x-layout-autentication>

@@ -1,6 +1,7 @@
 
 
 import Alpine from 'alpinejs';
+import './autocomplete';
 
 window.Alpine = Alpine;
 
