@@ -175,7 +175,8 @@ test('the campus map and report form include previously reported locations', fun
 
     $response = $this->actingAs($pelapor)->get(route('laporan.create', ['gedung' => 'Gedung Lama', 'ruangan' => 'Ruang 101']));
 
-    $response->assertOk()->assertSeeText(['Ruang 101 · Gedung Lama', 'Ruang Dosen · Gedung Biru']);
+    $response->assertOk()->assertSee('<option value="Gedung Lama" selected>', false)
+        ->assertDontSee('<option value="Ruang Dosen"', false);
     expect($response->viewData('daftarFasilitas')['Gedung Lama']['Ruang 101'])->toBe(['Proyektor']);
 });
 
