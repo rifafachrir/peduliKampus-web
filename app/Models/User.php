@@ -14,6 +14,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 #[Fillable(['name', 'email', 'password', 'role', 'is_email_verified'])]
 #[Hidden(['password', 'remember_token', 'email_verification_code_hash', 'email_verification_code_expires_at'])]
@@ -65,18 +68,35 @@ class User extends Authenticatable implements MustVerifyEmail
                 $hash = $user->emailVerificationCodeHash($code);
             } while ($hash === $user->email_verification_code_hash);
 
+            $previousCode = $user->only(['email_verification_code_hash', 'email_verification_code_expires_at']);
             $saved = $user->forceFill([
                 'email_verification_code_hash' => $hash,
                 'email_verification_code_expires_at' => now()->addMinutes(EmailVerificationCode::VALID_FOR_MINUTES),
             ])->save();
 
-            return $saved ? [$user, $code] : null;
+            return $saved ? [$user, $code, $previousCode] : null;
 
         });
 
         if ($delivery !== null) {
-            [$user, $code] = $delivery;
-            $user->notify(new EmailVerificationCode($code));
+            [$user, $code, $previousCode] = $delivery;
+
+            try {
+                $user->notify(new EmailVerificationCode($code));
+            } catch (TransportExceptionInterface $exception) {
+                $user->newQuery()->whereKey($user->getKey())
+                    ->where('email_verification_code_hash', $user->email_verification_code_hash)
+                    ->update($previousCode);
+
+                Log::warning('Pengiriman kode verifikasi gagal.', [
+                    'channel' => config('mail.verification'),
+                    'status' => $exception->getCode(),
+                ]);
+
+                throw ValidationException::withMessages([
+                    'code' => 'Kode baru gagal dikirim. Gunakan kode sebelumnya jika masih berlaku atau pilih Kirim Ulang Kode dalam satu menit.',
+                ])->redirectTo(route('verification.notice'));
+            }
         }
     }
 

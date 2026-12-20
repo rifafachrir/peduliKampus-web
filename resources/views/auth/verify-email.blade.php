@@ -15,7 +15,7 @@
 
 <x-layout-autentication page="verify-email" title="Verifikasi Email">
     <p class="mt-1 text-sm leading-relaxed text-[#616861]">
-        Masukkan kode verifikasi 6 digit yang dikirim ke
+        Masukkan kode 6 digit untuk memverifikasi alamat email
         <strong>{{ auth()->user()->email }}</strong>.
     </p>
 

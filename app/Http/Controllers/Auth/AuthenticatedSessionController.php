@@ -36,9 +36,8 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
 
         if (! $user->hasVerifiedEmail()) {
-            $user->sendEmailVerificationNotification();
-
             $request->session()->put('email_login_pending', true);
+            $user->sendEmailVerificationNotification();
 
             return redirect()->route('verification.notice')->with('status', 'verification-code-sent');
         }
