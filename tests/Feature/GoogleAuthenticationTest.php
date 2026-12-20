@@ -4,6 +4,23 @@ use App\Models\User;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\User as GoogleUser;
 
+test('Google receives the HTTPS callback for the public login host', function () {
+    config([
+        'app.url' => 'https://kampus.test',
+        'trustedproxy.proxies' => '*',
+        'services.google.client_id' => 'test-client',
+        'services.google.client_secret' => 'test-secret',
+        'services.google.redirect' => '/auth/google/callback',
+    ]);
+
+    $response = $this->withHeader('X-Forwarded-Proto', 'https')
+        ->get('http://kampus.test/auth/google')
+        ->assertRedirect();
+
+    parse_str(parse_url($response->headers->get('Location'), PHP_URL_QUERY), $query);
+    expect($query['redirect_uri'])->toBe('https://kampus.test/auth/google/callback');
+});
+
 test('a verified Gmail account can register through Google', function () {
     Socialite::fake('google', GoogleUser::fake([
         'id' => 'google-new-user',

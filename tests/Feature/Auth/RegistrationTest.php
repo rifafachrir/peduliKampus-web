@@ -10,6 +10,15 @@ test('registration screen can be rendered', function () {
     $response->assertStatus(200);
 });
 
+test('authentication forms keep HTTPS behind a trusted proxy', function (string $path) {
+    config(['trustedproxy.proxies' => '*']);
+
+    $this->withHeaders(['X-Forwarded-Proto' => 'https', 'X-Forwarded-Host' => 'other.test'])
+        ->get('http://kampus.test/'.$path)
+        ->assertOk()
+        ->assertSee('action="https://kampus.test/'.$path.'"', false);
+})->with(['register', 'login']);
+
 test('registration sends a code and redirects to email verification', function () {
     Notification::fake();
 
